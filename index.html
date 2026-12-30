@@ -10,13 +10,11 @@
       --panel: #111b21;
       --panel-2: #202c33;
       --accent: #00a884;
-      --accent-dark: #008069;
       --text: #e9edef;
       --muted: #8696a0;
       --border: #222e35;
       --incoming: #202c33;
       --outgoing: #005c4b;
-      --danger: #ef4444;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -30,64 +28,85 @@
       margin: 0 auto; background: var(--bg); border-inline: 1px solid var(--border);
       position: relative;
     }
+    .view { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+    .view.active { display: flex; }
+
+    /* Login */
+    .login-wrap {
+      flex: 1; overflow-y: auto; padding: 24px 18px;
+      display: flex; flex-direction: column; justify-content: center; gap: 16px;
+    }
+    .login-brand { text-align: center; }
+    .login-brand h1 { margin: 0; font-size: 28px; letter-spacing: .3px; }
+    .login-brand p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+    .phone-row { display: grid; grid-template-columns: 106px 1fr; gap: 8px; }
+    input, select, textarea {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; font-size: 14px; outline: none; font-family: inherit;
+      width: 100%;
+    }
+    .bird-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bird-opt {
+      background: var(--panel-2); border: 2px solid var(--border); border-radius: 12px;
+      padding: 12px; color: var(--text); cursor: pointer; display: flex;
+      flex-direction: column; align-items: center; gap: 4px; font-weight: 600; font-size: 14px;
+    }
+    .bird-opt span:first-child { font-size: 28px; }
+    .bird-opt.active { border-color: var(--accent); background: rgba(0,168,132,.14); }
+    .btn {
+      background: var(--accent); color: #052019; border: none; border-radius: 10px;
+      padding: 12px 14px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
 
     /* Top Bar */
     .topbar {
-      height: 58px; padding: 0 14px; background: var(--panel);
+      height: 58px; padding: 0 12px; background: var(--panel);
       display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 8px;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-title { font-weight: 700; font-size: 17px; line-height: 1.1; }
-    .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .icon-btn {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 999px; height: 36px; padding: 0 12px; font-size: 13px; font-weight: 600;
       display: inline-flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;
     }
-    .icon-btn.primary { background: var(--accent); color: #06241d; border: none; }
+    .icon-btn.primary { background: var(--accent); color: #052019; border: none; }
     .icon-btn.circle { width: 38px; padding: 0; justify-content: center; }
 
-    /* Live Companion Strip (Compact) */
+    /* Live Companion Strip */
     .companion-strip {
       display: flex; align-items: center; justify-content: space-between;
       padding: 8px 14px; background: #15222a; border-bottom: 1px solid var(--border);
       gap: 10px; flex-shrink: 0;
     }
-    .bird-badge {
-      width: 40px; height: 40px; border-radius: 50%; background: var(--panel-2);
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--panel-2);
       display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
-      border: 1px solid rgba(0,168,132,.35);
+      border: 1px solid rgba(0,168,132,.3);
     }
-    .bird-badge.speaking { animation: pulse 0.7s infinite alternate; }
-    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+    .avatar.speaking { animation: pulse .65s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
     .companion-text { flex: 1; min-width: 0; }
     .companion-name { font-size: 13px; font-weight: 700; }
     .companion-status { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Views */
-    .view { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
-    .view.active { display: flex; }
-
-    /* Search */
-    .search-wrap { padding: 8px 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
-    .search-input {
-      width: 100%; background: var(--panel-2); color: var(--text); border: none;
-      border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none;
-    }
-
-    /* Contact / Chat List */
+    /* Search + List */
+    .search-wrap { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    .search-input { border-radius: 10px; padding: 9px 12px; }
     .chat-list { flex: 1; overflow-y: auto; }
     .chat-row {
       display: flex; align-items: center; gap: 12px; padding: 12px 14px;
       border-bottom: 1px solid rgba(255,255,255,.04); cursor: pointer;
     }
     .chat-row:active { background: var(--panel-2); }
-    .avatar {
-      width: 46px; height: 46px; border-radius: 50%; background: var(--panel-2);
-      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
-      position: relative;
-    }
     .chat-meta { flex: 1; min-width: 0; }
     .chat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .chat-name { font-weight: 600; font-size: 15px; }
@@ -101,7 +120,7 @@
     }
     .empty { padding: 40px 24px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
 
-    /* Chat Room */
+    /* Room */
     .messages {
       flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px;
       background-image: radial-gradient(rgba(255,255,255,.03) 1px, transparent 0);
@@ -109,70 +128,39 @@
     }
     .msg {
       max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 14px; line-height: 1.35;
-      position: relative; word-wrap: break-word;
+      word-wrap: break-word; cursor: pointer;
     }
     .msg.in { align-self: flex-start; background: var(--incoming); border-top-left-radius: 3px; }
     .msg.out { align-self: flex-end; background: var(--outgoing); border-top-right-radius: 3px; }
-    .msg-bird { font-size: 11px; color: #9ae6d4; margin-bottom: 3px; display: flex; align-items: center; gap: 5px; }
+    .msg-bird { font-size: 11px; color: #9ae6d4; margin-bottom: 3px; }
     .msg-time { font-size: 10px; color: rgba(233,237,239,.65); text-align: right; margin-top: 4px; }
     .msg img { max-width: 100%; border-radius: 8px; display: block; margin-bottom: 4px; }
-    .file-chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px;
-      background: rgba(0,0,0,.25); border-radius: 8px; font-size: 12px; margin-bottom: 4px;
-    }
-    .speak-link {
-      background: none; border: none; color: #a7f3d0; font-size: 11px; padding: 0;
-      margin-top: 4px; cursor: pointer; text-decoration: underline;
-    }
+    .file-chip { display: inline-flex; gap: 6px; padding: 6px 9px; background: rgba(0,0,0,.25); border-radius: 8px; font-size: 12px; margin-bottom: 4px; }
 
-    /* Composer */
-    .composer {
-      display: flex; align-items: center; gap: 6px; padding: 8px 10px;
-      background: var(--panel); border-top: 1px solid var(--border); flex-shrink: 0;
-    }
-    .composer input[type="text"] {
-      flex: 1; background: var(--panel-2); color: var(--text); border: none;
-      border-radius: 20px; padding: 10px 14px; font-size: 14px; outline: none; min-width: 0;
-    }
     .emoji-bar {
       display: none; gap: 8px; padding: 8px 12px; background: var(--panel);
       border-top: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
     }
     .emoji-bar.open { display: flex; }
-    .emoji-bar button {
-      background: var(--panel-2); border: none; border-radius: 8px; font-size: 18px;
-      padding: 4px 8px; cursor: pointer;
+    .emoji-bar button { background: var(--panel-2); border: none; border-radius: 8px; font-size: 18px; padding: 4px 8px; cursor: pointer; }
+    .composer {
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+      background: var(--panel); border-top: 1px solid var(--border); flex-shrink: 0;
     }
+    .composer input[type="text"] { flex: 1; border-radius: 20px; padding: 10px 14px; min-width: 0; }
 
-    /* Profile / Setup */
-    .form-wrap { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .card h3 { margin: 0; font-size: 14px; color: var(--accent); }
-    label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
-    input, select, textarea {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px; font-size: 14px; outline: none; font-family: inherit;
-    }
-    .btn {
-      background: var(--accent); color: #052019; border: none; border-radius: 10px;
-      padding: 11px 14px; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
-    .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-
-    /* Bottom Nav */
+    /* Profile */
+    .form-wrap { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .bottom-nav {
       height: 56px; background: var(--panel); border-top: 1px solid var(--border);
       display: grid; grid-template-columns: 1fr 1fr; flex-shrink: 0;
     }
-    .nav-btn {
-      background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
     .nav-btn.active { color: var(--accent); }
 
     /* Modal */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.68);
       align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
@@ -183,52 +171,92 @@
     .modal h3 { margin: 0; font-size: 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-    /* Flying Bird Toast */
+    /* Fly Toast */
     .fly-overlay {
       display: none; position: fixed; inset: 0; pointer-events: none; z-index: 60;
       align-items: center; justify-content: center;
     }
     .fly-overlay.active { display: flex; }
     .fly-pill {
-      background: rgba(17,27,33,.95); border: 1px solid var(--accent);
+      background: rgba(17,27,33,.96); border: 1px solid var(--accent);
       padding: 12px 18px; border-radius: 999px; display: flex; align-items: center; gap: 10px;
-      font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.5);
-      animation: flyInOut 1.6s ease forwards;
+      font-size: 14px; font-weight: 600; animation: flyInOut 1.6s ease forwards;
     }
     @keyframes flyInOut {
-      0% { transform: translate(-120px, 30px) scale(.8); opacity: 0; }
+      0% { transform: translate(-110px, 24px) scale(.85); opacity: 0; }
       25% { transform: translate(0, 0) scale(1); opacity: 1; }
       80% { transform: translate(0, 0) scale(1); opacity: 1; }
-      100% { transform: translate(140px, -30px) scale(.9); opacity: 0; }
+      100% { transform: translate(130px, -24px) scale(.9); opacity: 0; }
     }
   </style>
 </head>
 <body>
 <div class="app">
+  <!-- LOGIN VIEW -->
+  <section id="viewLogin" class="view active">
+    <div class="login-wrap">
+      <div class="login-brand">
+        <h1>Zchat</h1>
+        <p>Apna naam, mobile number aur permanent AI bird chunein</p>
+      </div>
+      <div class="card">
+        <label>Full Name
+          <input id="loginName" type="text" placeholder="Enter your full name" autocomplete="name" />
+        </label>
+        <label>Mobile Number
+          <div class="phone-row">
+            <select id="loginCountry">
+              <option value="+91" selected>🇮🇳 +91</option>
+              <option value="+966">🇸🇦 +966</option>
+              <option value="+971">🇦🇪 +971</option>
+              <option value="+974">🇶🇦 +974</option>
+              <option value="+965">🇰🇼 +965</option>
+              <option value="+968">🇴🇲 +968</option>
+              <option value="+1">🇺🇸 +1</option>
+            </select>
+            <input id="loginPhone" type="tel" inputmode="numeric" placeholder="9876543210" />
+          </div>
+        </label>
+        <label>Apna AI Assistant (Ek baar — permanent rahega)</label>
+        <div class="bird-picker" id="loginBirdPicker">
+          <button type="button" class="bird-opt active" data-bird="kabutar">
+            <span>🕊️</span>
+            <span>Kabutar</span>
+          </button>
+          <button type="button" class="bird-opt" data-bird="tota">
+            <span>🦜</span>
+            <span>Tota</span>
+          </button>
+        </div>
+        <button class="btn" id="loginBtn">Continue to Zchat</button>
+      </div>
+    </div>
+  </section>
+
   <!-- CHATS VIEW -->
-  <section id="viewChats" class="view active">
+  <section id="viewChats" class="view">
     <div class="topbar">
       <div class="brand">
-        <div class="avatar" style="width:36px;height:36px;font-size:18px;" id="myBirdHeader">🕊️</div>
+        <div class="avatar" style="width:36px;height:36px;font-size:18px;" id="headerBird">🕊️</div>
         <div style="min-width:0;">
-          <div class="brand-title">Zchat</div>
-          <div class="brand-sub" id="myIdentityLabel">Azghar • Kabutar</div>
+          <div class="brand-title" id="headerName">Zchat</div>
+          <div class="brand-sub" id="headerPhone"></div>
         </div>
       </div>
       <button class="icon-btn primary" id="openAddContactBtn">+ Contact</button>
     </div>
 
     <div class="companion-strip">
-      <div class="bird-badge" id="liveBirdIcon">🕊️</div>
+      <div class="avatar" id="liveBirdAvatar">🕊️</div>
       <div class="companion-text">
-        <div class="companion-name" id="liveBirdTitle">Kabutar Ready</div>
-        <div class="companion-status" id="liveBirdStatus">Contact chuno aur msg bhejo</div>
+        <div class="companion-name" id="liveBirdLabel">Kabutar Live</div>
+        <div class="companion-status" id="liveBirdStatus">Contact add karein aur message bhejein</div>
       </div>
-      <button class="icon-btn" id="voiceCommandBtn" title="Voice Command">🎤 Bol</button>
+      <button class="icon-btn" id="voiceCmdBtn">🎤 Bol</button>
     </div>
 
     <div class="search-wrap">
-      <input class="search-input" id="searchInput" type="text" placeholder="Search contacts..." />
+      <input class="search-input" id="searchInput" type="text" placeholder="Search contacts or number..." />
     </div>
 
     <div class="chat-list" id="chatList"></div>
@@ -243,65 +271,52 @@
   <section id="viewRoom" class="view">
     <div class="topbar">
       <div class="brand">
-        <button class="icon-btn circle" id="backToChatsBtn">←</button>
-        <div class="avatar" style="width:36px;height:36px;font-size:18px;" id="roomAvatar">🦜</div>
+        <button class="icon-btn circle" id="backBtn">←</button>
+        <div class="avatar" style="width:36px;height:36px;font-size:18px;" id="roomAvatar">🕊️</div>
         <div style="min-width:0;">
-          <div class="brand-title" id="roomName">Raj</div>
-          <div class="brand-sub" id="roomSub">Tota • Tap msg to hear</div>
+          <div class="brand-title" id="roomName"></div>
+          <div class="brand-sub" id="roomPhone"></div>
         </div>
       </div>
-      <button class="icon-btn" id="roomSpeakLastBtn">🔊 Suno</button>
+      <button class="icon-btn" id="speakLastBtn">🔊 Suno</button>
     </div>
 
     <div class="messages" id="messagesBox"></div>
 
     <div class="emoji-bar" id="emojiBar">
       <button>😊</button><button>😂</button><button>❤️</button><button>🙏</button>
-      <button>🕊️</button><button>🦜</button><button>👍</button><button>🔥</button><button>📍</button>
+      <button>🕊️</button><button>🦜</button><button>👍</button><button>🔥</button>
     </div>
 
     <div class="composer">
-      <button class="icon-btn circle" id="emojiToggleBtn">😊</button>
+      <button class="icon-btn circle" id="emojiBtn">😊</button>
       <button class="icon-btn circle" id="fileBtn">📎</button>
       <input type="file" id="fileInput" hidden />
       <input type="text" id="msgInput" placeholder="Message likho ya mic dabao..." />
-      <button class="icon-btn circle" id="micMsgBtn">🎤</button>
-      <button class="icon-btn primary circle" id="sendMsgBtn">➤</button>
+      <button class="icon-btn circle" id="micBtn">🎤</button>
+      <button class="icon-btn primary circle" id="sendBtn">➤</button>
     </div>
   </section>
 
   <!-- PROFILE & SYNC VIEW -->
   <section id="viewProfile" class="view">
     <div class="topbar">
-      <div class="brand">
-        <div class="brand-title">Profile & Sync</div>
-      </div>
-      <button class="icon-btn" id="saveProfileBtn">Save</button>
+      <div class="brand"><div class="brand-title">Profile & Sync</div></div>
+      <button class="icon-btn" id="saveSyncBtn">Save</button>
     </div>
-
     <div class="form-wrap">
       <div class="card">
-        <h3>Mera Profile (Dusre Mobile Pe Same Naam Rakhein)</h3>
-        <label>Aapka Naam (ID)
-          <input id="myNameInput" type="text" placeholder="e.g. Azghar" />
-        </label>
-        <label>Mera AI Assistant
-          <select id="myBirdSelect">
-            <option value="kabutar">🕊️ Kabutar (Pigeon)</option>
-            <option value="tota">🦜 Tota (Parrot)</option>
-          </select>
-        </label>
+        <div id="profileSummary" style="font-size:14px;line-height:1.6;"></div>
+        <div class="brand-sub">AI assistant login ke waqt lock ho chuka hai (har chat me change nahi hoga).</div>
+        <button class="btn secondary" id="logoutBtn">Logout / Switch Number</button>
       </div>
-
       <div class="card">
-        <h3>Firebase Live Sync (2 Alag Mobiles Ke Liye)</h3>
-        <label>Firebase Config JSON (Optional — blank rakha to local demo chalega)
-          <textarea id="firebaseConfigInput" rows="5" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
+        <label>Firebase Config JSON (2 alag phones ke real-time sync ke liye)
+          <textarea id="fbConfigInput" rows="5" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
         </label>
-        <div class="brand-sub" id="syncStatusText">Mode: Local / Same-Device Demo</div>
+        <div class="brand-sub" id="syncStatus">Mode: Local / Same-Device</div>
       </div>
     </div>
-
     <div class="bottom-nav">
       <button class="nav-btn" data-tab="chats">💬 Chats</button>
       <button class="nav-btn active" data-tab="profile">⚙️ Profile & Sync</button>
@@ -313,165 +328,215 @@
 <div class="modal-backdrop" id="addContactModal">
   <div class="modal">
     <h3>Add Contact</h3>
-    <label>Contact Naam (Dusre mobile ka exact profile naam)
-      <input id="contactNameInput" type="text" placeholder="e.g. Raj" />
+    <label>Contact Name
+      <input id="contactName" type="text" placeholder="Full name" />
     </label>
-    <label>Uska AI Assistant
-      <select id="contactBirdSelect">
-        <option value="tota">🦜 Tota (Parrot)</option>
-        <option value="kabutar">🕊️ Kabutar (Pigeon)</option>
-      </select>
+    <label>Mobile Number
+      <div class="phone-row">
+        <select id="contactCountry">
+          <option value="+91" selected>🇮🇳 +91</option>
+          <option value="+966">🇸🇦 +966</option>
+          <option value="+971">🇦🇪 +971</option>
+          <option value="+974">🇶🇦 +974</option>
+          <option value="+965">🇰🇼 +965</option>
+          <option value="+968">🇴🇲 +968</option>
+          <option value="+1">🇺🇸 +1</option>
+        </select>
+        <input id="contactPhone" type="tel" inputmode="numeric" placeholder="9876543210" />
+      </div>
     </label>
     <div class="modal-actions">
       <button class="btn secondary" id="cancelContactBtn">Cancel</button>
-      <button class="btn" id="saveContactBtn">Add</button>
+      <button class="btn" id="saveContactBtn">Save Contact</button>
     </div>
   </div>
 </div>
 
-<!-- FLYING BIRD OVERLAY -->
+<!-- FLY TOAST -->
 <div class="fly-overlay" id="flyOverlay">
   <div class="fly-pill">
-    <span id="flyBirdIcon" style="font-size:22px;">🕊️</span>
-    <span id="flyText">Kabutar message le ja raha hai...</span>
+    <span id="flyEmoji" style="font-size:22px;">🕊️</span>
+    <span id="flyText"></span>
   </div>
 </div>
 
 <script>
 (() => {
-  // Optional: Paste Firebase config here for cross-device real-time sync
-  const DEFAULT_FIREBASE_CONFIG = null;
-
-  const BIRD_META = {
+  const BIRDS = {
     kabutar: { emoji: '🕊️', label: 'Kabutar' },
     tota:    { emoji: '🦜', label: 'Tota' }
   };
 
-  const STORAGE_KEY = 'zchat_v2_state';
-  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('zchat_v2_channel') : null;
+  const STORAGE_KEY = 'zchat_phone_v1';
+  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('zchat_phone_bus') : null;
 
-  let state = loadState();
-  let activeContactId = null;
+  let db = loadDb();
+  let activePhoneKey = null;
+  let selectedLoginBird = 'kabutar';
   let fsDb = null;
   let fsUnsub = null;
 
-  function defaultState() {
-    return {
-      me: { name: 'Azghar', bird: 'kabutar' },
-      firebaseConfigText: DEFAULT_FIREBASE_CONFIG ? JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2) : '',
-      contacts: [
-        { id: 'raj', name: 'Raj', bird: 'tota' }
-      ],
-      messages: {}, // { contactId: [ { id, from, to, senderBird, text, fileName, fileData, isImage, time, read } ] }
-      unread: {}    // { contactId: count }
-    };
+  function cleanDigits(cc, phone) {
+    const c = String(cc || '').replace(/\D/g, '');
+    const p = String(phone || '').replace(/\D/g, '').replace(/^0+/, '');
+    return c + p;
   }
 
-  function loadState() {
+  function formatPhone(cc, phone) {
+    const c = cc || '+91';
+    const p = String(phone || '').replace(/\D/g, '');
+    return `${c} ${p}`.trim();
+  }
+
+  function loadDb() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
-      return { ...defaultState(), ...parsed };
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return {
+        user: parsed.user || null, // { name, country, phone, phoneKey, bird }
+        fbConfig: parsed.fbConfig || '',
+        contactsByUser: parsed.contactsByUser || {}, // { [myPhoneKey]: [ { name, country, phone, phoneKey } ] }
+        messages: parsed.messages || {},             // { [threadId]: [ { id, fromKey, fromName, fromBird, toKey, text, fileName, fileData, isImage, time, ts } ] }
+        unread: parsed.unread || {}                  // { [myPhoneKey]: { [otherKey]: count } }
+      };
     } catch {
-      return defaultState();
+      return { user: null, fbConfig: '', contactsByUser: {}, messages: {}, unread: {} };
     }
   }
 
-  function saveState(broadcast = true) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    if (broadcast && channel) channel.postMessage({ type: 'sync', state });
+  function saveDb(broadcast = true) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    if (broadcast && channel) channel.postMessage({ type: 'sync', db });
   }
 
-  const norm = (s) => (s || '').trim().toLowerCase();
-  const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  function threadIdFor(a, b) {
+    return [a, b].sort().join('__');
+  }
 
   function showView(id) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById(id).classList.add('active');
   }
 
-  function speakText(text, birdKey) {
+  function nowTime() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function flyToast(birdKey, text) {
+    const el = document.getElementById('flyOverlay');
+    document.getElementById('flyEmoji').textContent = (BIRDS[birdKey] || BIRDS.kabutar).emoji;
+    document.getElementById('flyText').textContent = text;
+    el.classList.remove('active');
+    void el.offsetWidth;
+    el.classList.add('active');
+    setTimeout(() => el.classList.remove('active'), 1650);
+  }
+
+  function speak(text, birdKey) {
     if (!text) return;
-    const icon = document.getElementById('liveBirdIcon');
-    icon.classList.add('speaking');
-    playBirdChirp(birdKey);
+    const av = document.getElementById('liveBirdAvatar');
+    av.classList.add('speaking');
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.pitch = birdKey === 'tota' ? 1.35 : 1.05;
-      u.rate = 1.0;
-      u.onend = () => icon.classList.remove('speaking');
-      u.onerror = () => icon.classList.remove('speaking');
+      u.pitch = birdKey === 'tota' ? 1.35 : 1.02;
+      u.onend = () => av.classList.remove('speaking');
+      u.onerror = () => av.classList.remove('speaking');
       window.speechSynthesis.speak(u);
     } else {
-      setTimeout(() => icon.classList.remove('speaking'), 900);
+      setTimeout(() => av.classList.remove('speaking'), 800);
     }
   }
 
-  function playBirdChirp(birdKey) {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = birdKey === 'tota' ? 'triangle' : 'sine';
-      const now = ctx.currentTime;
-      osc.frequency.setValueAtTime(birdKey === 'tota' ? 1400 : 520, now);
-      osc.frequency.exponentialRampToValueAtTime(birdKey === 'tota' ? 2100 : 390, now + 0.18);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 0.23);
-    } catch {}
-  }
+  // Login bird picker
+  document.querySelectorAll('#loginBirdPicker .bird-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#loginBirdPicker .bird-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedLoginBird = btn.dataset.bird;
+    });
+  });
 
-  function triggerFlyAnimation(birdKey, text) {
-    const overlay = document.getElementById('flyOverlay');
-    document.getElementById('flyBirdIcon').textContent = (BIRD_META[birdKey] || BIRD_META.kabutar).emoji;
-    document.getElementById('flyText').textContent = text;
-    overlay.classList.remove('active');
-    void overlay.offsetWidth;
-    overlay.classList.add('active');
-    setTimeout(() => overlay.classList.remove('active'), 1650);
-  }
-
-  function renderHeader() {
-    const bm = BIRD_META[state.me.bird] || BIRD_META.kabutar;
-    document.getElementById('myBirdHeader').textContent = bm.emoji;
-    document.getElementById('myIdentityLabel').textContent = `${state.me.name} • ${bm.label}`;
-    document.getElementById('liveBirdIcon').textContent = bm.emoji;
-    document.getElementById('liveBirdTitle').textContent = `${bm.label} Ready`;
-  }
-
-  function renderChatList() {
-    const q = norm(document.getElementById('searchInput').value);
-    const list = document.getElementById('chatList');
-    const filtered = state.contacts.filter(c => norm(c.name).includes(q));
-
-    if (!filtered.length) {
-      list.innerHTML = `<div class="empty">Koi contact nahi mila.<br/>Upar <b>+ Contact</b> dabakar naam add karein.</div>`;
+  document.getElementById('loginBtn').addEventListener('click', () => {
+    const name = document.getElementById('loginName').value.trim();
+    const country = document.getElementById('loginCountry').value;
+    const phone = document.getElementById('loginPhone').value.replace(/\D/g, '');
+    if (!name || phone.length < 6) {
+      alert('Full name aur valid mobile number dalein.');
       return;
     }
+    const phoneKey = cleanDigits(country, phone);
+    db.user = { name, country, phone, phoneKey, bird: selectedLoginBird };
+    if (!db.contactsByUser[phoneKey]) db.contactsByUser[phoneKey] = [];
+    saveDb();
+    bootApp();
+  });
 
-    list.innerHTML = filtered.map(c => {
-      const bm = BIRD_META[c.bird] || BIRD_META.tota;
-      const msgs = state.messages[c.id] || [];
+  function bootApp() {
+    if (!db.user) {
+      showView('viewLogin');
+      return;
+    }
+    const b = BIRDS[db.user.bird] || BIRDS.kabutar;
+    document.getElementById('headerBird').textContent = b.emoji;
+    document.getElementById('headerName').textContent = db.user.name;
+    document.getElementById('headerPhone').textContent = `${formatPhone(db.user.country, db.user.phone)} • ${b.label}`;
+    document.getElementById('liveBirdAvatar').textContent = b.emoji;
+    document.getElementById('liveBirdLabel').textContent = `${b.label} Live (Permanent)`;
+    document.getElementById('profileSummary').innerHTML =
+      `<b>Name:</b> ${escapeHtml(db.user.name)}<br>` +
+      `<b>Phone:</b> ${escapeHtml(formatPhone(db.user.country, db.user.phone))}<br>` +
+      `<b>AI Assistant:</b> ${b.emoji} ${b.label}`;
+    document.getElementById('fbConfigInput').value = db.fbConfig || '';
+    renderChats();
+    initFirebase();
+    showView('viewChats');
+  }
+
+  function getContacts() {
+    return db.contactsByUser[db.user.phoneKey] || [];
+  }
+
+  function ensureContact(name, country, phone, phoneKey) {
+    const list = getContacts();
+    if (!list.some(c => c.phoneKey === phoneKey)) {
+      list.push({ name: name || phoneKey, country: country || '+', phone: phone || phoneKey, phoneKey });
+      db.contactsByUser[db.user.phoneKey] = list;
+      saveDb();
+    }
+  }
+
+  function renderChats() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const list = getContacts().filter(c =>
+      c.name.toLowerCase().includes(q) || c.phoneKey.includes(q.replace(/\D/g, ''))
+    );
+    const box = document.getElementById('chatList');
+    if (!list.length) {
+      box.innerHTML = `<div class="empty">Koi contact nahi hai.<br/>Upar <b>+ Contact</b> dabakar mobile number save karein.</div>`;
+      return;
+    }
+    const myUnread = db.unread[db.user.phoneKey] || {};
+    box.innerHTML = list.map(c => {
+      const tid = threadIdFor(db.user.phoneKey, c.phoneKey);
+      const msgs = db.messages[tid] || [];
       const last = msgs[msgs.length - 1];
-      const unread = state.unread[c.id] || 0;
-      const lastText = last
-        ? (last.fileName ? `📎 ${last.fileName}` : last.text)
-        : `Tap karke ${bm.label} se message bhejein`;
+      const unread = myUnread[c.phoneKey] || 0;
+      const lastBird = last ? (BIRDS[last.fromBird] || BIRDS.kabutar).emoji : '📱';
+      const preview = last ? (last.fileName ? `📎 ${last.fileName}` : last.text) : formatPhone(c.country, c.phone);
       return `
-        <div class="chat-row" data-id="${c.id}">
-          <div class="avatar">${bm.emoji}</div>
+        <div class="chat-row" data-key="${c.phoneKey}">
+          <div class="avatar">${lastBird}</div>
           <div class="chat-meta">
             <div class="chat-top">
               <span class="chat-name">${escapeHtml(c.name)}</span>
               <span class="chat-time">${last ? last.time : ''}</span>
             </div>
             <div class="chat-bottom">
-              <span class="chat-last">${escapeHtml(lastText)}</span>
+              <span class="chat-last">${escapeHtml(preview)}</span>
               ${unread > 0 ? `<span class="badge">${unread}</span>` : ''}
             </div>
           </div>
@@ -479,146 +544,143 @@
       `;
     }).join('');
 
-    list.querySelectorAll('.chat-row').forEach(row => {
-      row.addEventListener('click', () => openRoom(row.dataset.id));
+    box.querySelectorAll('.chat-row').forEach(row => {
+      row.addEventListener('click', () => openRoom(row.dataset.key));
     });
   }
 
-  function openRoom(contactId) {
-    activeContactId = contactId;
-    const contact = state.contacts.find(c => c.id === contactId);
-    if (!contact) return;
+  function openRoom(otherKey) {
+    activePhoneKey = otherKey;
+    const contact = getContacts().find(c => c.phoneKey === otherKey) || { name: otherKey, country: '+', phone: otherKey, phoneKey: otherKey };
+    const tid = threadIdFor(db.user.phoneKey, otherKey);
+    const msgs = db.messages[tid] || [];
+    const myUnread = db.unread[db.user.phoneKey] || {};
+    const hadUnread = (myUnread[otherKey] || 0) > 0;
+    myUnread[otherKey] = 0;
+    db.unread[db.user.phoneKey] = myUnread;
+    saveDb();
 
-    const bm = BIRD_META[contact.bird] || BIRD_META.tota;
-    document.getElementById('roomAvatar').textContent = bm.emoji;
+    const lastMsg = msgs[msgs.length - 1];
+    document.getElementById('roomAvatar').textContent = (BIRDS[lastMsg?.fromBird] || BIRDS.kabutar).emoji;
     document.getElementById('roomName').textContent = contact.name;
-    document.getElementById('roomSub').textContent = `${bm.label} • Tap message to hear`;
+    document.getElementById('roomPhone').textContent = formatPhone(contact.country, contact.phone);
 
-    const msgs = state.messages[contactId] || [];
-    const hadUnread = (state.unread[contactId] || 0) > 0;
-    state.unread[contactId] = 0;
-    saveState();
-    renderChatList();
     renderMessages();
+    renderChats();
     showView('viewRoom');
 
-    // Jab naya incoming message khule, sender ka bird bolkar sunaye
     if (hadUnread && msgs.length) {
-      const lastIn = [...msgs].reverse().find(m => norm(m.from) !== norm(state.me.name));
+      const lastIn = [...msgs].reverse().find(m => m.fromKey !== db.user.phoneKey);
       if (lastIn && lastIn.text) {
-        const birdKey = lastIn.senderBird || state.me.bird;
-        const spoken = `${lastIn.from} ke ${BIRD_META[birdKey]?.label || 'bird'} ne kaha: ${lastIn.text}`;
-        triggerFlyAnimation(birdKey, `${lastIn.from} ka ${BIRD_META[birdKey]?.label || 'bird'} aaya!`);
-        document.getElementById('liveBirdStatus').textContent = spoken;
-        speakText(spoken, birdKey);
+        const b = BIRDS[lastIn.fromBird] || BIRDS.kabutar;
+        const line = `${lastIn.fromName} ke ${b.label} ne kaha: ${lastIn.text}`;
+        flyToast(lastIn.fromBird, `${lastIn.fromName} ka ${b.label} aaya!`);
+        document.getElementById('liveBirdStatus').textContent = line;
+        speak(line, lastIn.fromBird);
       }
     }
   }
 
   function renderMessages() {
+    const tid = threadIdFor(db.user.phoneKey, activePhoneKey);
+    const msgs = db.messages[tid] || [];
     const box = document.getElementById('messagesBox');
-    const msgs = state.messages[activeContactId] || [];
     if (!msgs.length) {
-      box.innerHTML = `<div class="empty">Abhi koi message nahi hai. Pehla message bhejein!</div>`;
+      box.innerHTML = `<div class="empty">Pehla message bhejein.</div>`;
       return;
     }
     box.innerHTML = msgs.map(m => {
-      const isOut = norm(m.from) === norm(state.me.name);
-      const birdEmoji = (BIRD_META[m.senderBird] || BIRD_META.kabutar).emoji;
-      const mediaHtml = m.fileName
-        ? (m.isImage && m.fileData
-            ? `<img src="${m.fileData}" alt="${escapeHtml(m.fileName)}" />`
-            : `<div class="file-chip">📎 ${escapeHtml(m.fileName)}</div>`)
+      const out = m.fromKey === db.user.phoneKey;
+      const emoji = (BIRDS[m.fromBird] || BIRDS.kabutar).emoji;
+      const media = m.fileName
+        ? (m.isImage && m.fileData ? `<img src="${m.fileData}" alt="" />` : `<div class="file-chip">📎 ${escapeHtml(m.fileName)}</div>`)
         : '';
       return `
-        <div class="msg ${isOut ? 'out' : 'in'}" data-text="${encodeURIComponent(m.text || '')}" data-bird="${m.senderBird || 'kabutar'}">
-          <div class="msg-bird">${birdEmoji} ${escapeHtml(m.from)}</div>
-          ${mediaHtml}
+        <div class="msg ${out ? 'out' : 'in'}" data-text="${encodeURIComponent(m.text || '')}" data-bird="${m.fromBird || 'kabutar'}">
+          <div class="msg-bird">${emoji} ${escapeHtml(m.fromName)}</div>
+          ${media}
           ${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}
           <div class="msg-time">${m.time}</div>
-          ${m.text ? `<button class="speak-link" type="button">🔊 Suno</button>` : ''}
         </div>
       `;
     }).join('');
 
     box.querySelectorAll('.msg').forEach(el => {
       el.addEventListener('click', () => {
-        const txt = decodeURIComponent(el.dataset.text || '');
-        if (txt) speakText(txt, el.dataset.bird);
+        const t = decodeURIComponent(el.dataset.text || '');
+        if (t) speak(t, el.dataset.bird);
       });
     });
     box.scrollTop = box.scrollHeight;
   }
 
-  async function sendMessage(text, attachment = null, targetContactId = activeContactId) {
-    const contact = state.contacts.find(c => c.id === targetContactId);
-    if (!contact) return;
-    const cleanText = (text || '').trim();
-    if (!cleanText && !attachment) return;
+  async function sendMsg(text, att = null, targetKey = activePhoneKey) {
+    if (!db.user || !targetKey) return;
+    const clean = (text || '').trim();
+    if (!clean && !att) return;
 
+    const tid = threadIdFor(db.user.phoneKey, targetKey);
     const msg = {
-      id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      from: state.me.name,
-      to: contact.name,
-      senderBird: state.me.bird,
-      text: cleanText,
-      fileName: attachment ? attachment.name : null,
-      fileData: attachment ? attachment.data : null,
-      isImage: attachment ? attachment.isImage : false,
+      id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      fromKey: db.user.phoneKey,
+      fromName: db.user.name,
+      fromCountry: db.user.country,
+      fromPhone: db.user.phone,
+      fromBird: db.user.bird,
+      toKey: targetKey,
+      text: clean,
+      fileName: att ? att.name : null,
+      fileData: att ? att.data : null,
+      isImage: att ? att.isImage : false,
       time: nowTime(),
       ts: Date.now()
     };
 
-    state.messages[contact.id] = state.messages[contact.id] || [];
-    state.messages[contact.id].push(msg);
-    saveState();
-    renderChatList();
-    if (activeContactId === contact.id) renderMessages();
+    db.messages[tid] = db.messages[tid] || [];
+    db.messages[tid].push(msg);
+    saveDb();
 
-    const myBirdLabel = BIRD_META[state.me.bird]?.label || 'Kabutar';
-    triggerFlyAnimation(state.me.bird, `${myBirdLabel} ${contact.name} ko msg le ja raha hai...`);
-    document.getElementById('liveBirdStatus').textContent = `${contact.name} ko msg deliver hua`;
+    if (activePhoneKey === targetKey) renderMessages();
+    renderChats();
 
-    // Firebase sync (if configured)
+    const myBird = BIRDS[db.user.bird] || BIRDS.kabutar;
+    flyToast(db.user.bird, `${myBird.label} message le ja raha hai...`);
+    document.getElementById('liveBirdStatus').textContent = `${myBird.label} ne message bhej diya`;
+
     if (fsDb) {
       try {
-        await fsDb.collection('zchat_messages').add({
-          ...msg,
-          fromNorm: norm(msg.from),
-          toNorm: norm(msg.to)
-        });
+        await fsDb.collection('zchat_phone_msgs').doc(msg.id).set(msg);
       } catch (e) {
-        console.warn('Firestore write failed:', e);
+        console.warn(e);
       }
     }
   }
 
-  function startVoiceInput(onResult) {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      alert('Is browser me Speech Recognition support nahi hai.');
-      return;
+  function ingestIncomingMsg(msg) {
+    if (!db.user || msg.toKey !== db.user.phoneKey || msg.fromKey === db.user.phoneKey) return;
+    const tid = threadIdFor(db.user.phoneKey, msg.fromKey);
+    db.messages[tid] = db.messages[tid] || [];
+    if (db.messages[tid].some(x => x.id === msg.id)) return;
+    db.messages[tid].push(msg);
+    db.messages[tid].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    ensureContact(msg.fromName, msg.fromCountry, msg.fromPhone, msg.fromKey);
+
+    if (activePhoneKey === msg.fromKey) {
+      renderMessages();
+    } else {
+      const u = db.unread[db.user.phoneKey] || {};
+      u[msg.fromKey] = (u[msg.fromKey] || 0) + 1;
+      db.unread[db.user.phoneKey] = u;
     }
-    const rec = new SR();
-    rec.lang = 'hi-IN';
-    rec.interimResults = false;
-    document.getElementById('liveBirdStatus').textContent = 'Sun raha hoon... boliye';
-    rec.onresult = (e) => {
-      const transcript = e.results[0][0].transcript;
-      document.getElementById('liveBirdStatus').textContent = `"${transcript}"`;
-      onResult(transcript);
-    };
-    rec.onerror = () => {
-      document.getElementById('liveBirdStatus').textContent = 'Mic error — dobara try karein';
-    };
-    rec.start();
+    saveDb(false);
+    renderChats();
   }
 
-  function initFirebaseIfConfigured() {
-    const raw = (state.firebaseConfigText || '').trim();
-    const statusEl = document.getElementById('syncStatusText');
+  function initFirebase() {
+    const statusEl = document.getElementById('syncStatus');
+    const raw = (db.fbConfig || '').trim();
     if (!raw || !window.firebase) {
-      statusEl.textContent = 'Mode: Local / Same-Device Demo';
+      statusEl.textContent = 'Mode: Local / Same-Device';
       return;
     }
     try {
@@ -627,197 +689,134 @@
       fsDb = firebase.firestore();
       statusEl.textContent = 'Mode: Firebase Live Connected';
       if (fsUnsub) fsUnsub();
-      const myNorm = norm(state.me.name);
-      fsUnsub = fsDb.collection('zchat_messages')
-        .where('toNorm', '==', myNorm)
+      fsUnsub = fsDb.collection('zchat_phone_msgs')
+        .where('toKey', '==', db.user.phoneKey)
         .onSnapshot(snap => {
           snap.docChanges().forEach(chg => {
-            if (chg.type !== 'added') return;
-            const d = chg.doc.data();
-            const senderContact = state.contacts.find(c => norm(c.name) === norm(d.from))
-              || addContactSilent(d.from, d.senderBird || 'tota');
-            const list = state.messages[senderContact.id] || [];
-            if (list.some(x => x.id === d.id)) return;
-            list.push(d);
-            list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-            state.messages[senderContact.id] = list;
-            if (activeContactId === senderContact.id) {
-              renderMessages();
-            } else {
-              state.unread[senderContact.id] = (state.unread[senderContact.id] || 0) + 1;
-            }
-            saveState(false);
-            renderChatList();
+            if (chg.type === 'added') ingestIncomingMsg(chg.doc.data());
           });
         });
     } catch {
-      statusEl.textContent = 'Mode: Invalid Firebase JSON (Local Demo)';
+      statusEl.textContent = 'Mode: Invalid Firebase JSON (Local)';
     }
   }
 
-  function addContactSilent(name, bird) {
-    const id = norm(name).replace(/[^a-z0-9]/g, '_') || ('c_' + Date.now());
-    const existing = state.contacts.find(c => c.id === id || norm(c.name) === norm(name));
-    if (existing) return existing;
-    const contact = { id, name: name.trim(), bird };
-    state.contacts.push(contact);
-    saveState();
-    return contact;
-  }
-
-  function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, s => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[s]));
-  }
-
-  // Events
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.tab;
-      if (tab === 'profile') {
-        document.getElementById('myNameInput').value = state.me.name;
-        document.getElementById('myBirdSelect').value = state.me.bird;
-        document.getElementById('firebaseConfigInput').value = state.firebaseConfigText || '';
-        showView('viewProfile');
-      } else {
-        showView('viewChats');
-      }
-    });
-  });
-
+  // Modal & Nav events
   document.getElementById('openAddContactBtn').addEventListener('click', () => {
-    document.getElementById('contactNameInput').value = '';
+    document.getElementById('contactName').value = '';
+    document.getElementById('contactPhone').value = '';
     document.getElementById('addContactModal').classList.add('open');
   });
   document.getElementById('cancelContactBtn').addEventListener('click', () => {
     document.getElementById('addContactModal').classList.remove('open');
   });
   document.getElementById('saveContactBtn').addEventListener('click', () => {
-    const name = document.getElementById('contactNameInput').value.trim();
-    const bird = document.getElementById('contactBirdSelect').value;
-    if (!name) return;
-    addContactSilent(name, bird);
+    const name = document.getElementById('contactName').value.trim();
+    const country = document.getElementById('contactCountry').value;
+    const phone = document.getElementById('contactPhone').value.replace(/\D/g, '');
+    if (!name || phone.length < 6) return alert('Name aur mobile number dalein.');
+    ensureContact(name, country, phone, cleanDigits(country, phone));
     document.getElementById('addContactModal').classList.remove('open');
-    renderChatList();
+    renderChats();
   });
 
-  document.getElementById('saveProfileBtn').addEventListener('click', () => {
-    const name = document.getElementById('myNameInput').value.trim() || 'User';
-    const bird = document.getElementById('myBirdSelect').value;
-    const cfg = document.getElementById('firebaseConfigInput').value.trim();
-    state.me = { name, bird };
-    state.firebaseConfigText = cfg;
-    saveState();
-    renderHeader();
-    renderChatList();
-    initFirebaseIfConfigured();
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => showView(btn.dataset.tab === 'profile' ? 'viewProfile' : 'viewChats'));
+  });
+
+  document.getElementById('saveSyncBtn').addEventListener('click', () => {
+    db.fbConfig = document.getElementById('fbConfigInput').value.trim();
+    saveDb();
+    initFirebase();
     showView('viewChats');
   });
 
-  document.getElementById('backToChatsBtn').addEventListener('click', () => {
-    activeContactId = null;
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    db.user = null;
+    activePhoneKey = null;
+    saveDb();
+    showView('viewLogin');
+  });
+
+  document.getElementById('backBtn').addEventListener('click', () => {
+    activePhoneKey = null;
     showView('viewChats');
   });
 
-  document.getElementById('sendMsgBtn').addEventListener('click', () => {
+  document.getElementById('sendBtn').addEventListener('click', () => {
     const inp = document.getElementById('msgInput');
-    sendMessage(inp.value);
+    sendMsg(inp.value);
     inp.value = '';
   });
-  document.getElementById('msgInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') document.getElementById('sendMsgBtn').click();
+  document.getElementById('msgInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('sendBtn').click();
   });
 
-  document.getElementById('emojiToggleBtn').addEventListener('click', () => {
-    document.getElementById('emojiBar').classList.toggle('open');
-  });
+  document.getElementById('emojiBtn').addEventListener('click', () => document.getElementById('emojiBar').classList.toggle('open'));
   document.querySelectorAll('#emojiBar button').forEach(b => {
-    b.addEventListener('click', () => {
-      const inp = document.getElementById('msgInput');
-      inp.value += b.textContent;
-      inp.focus();
-    });
+    b.addEventListener('click', () => { document.getElementById('msgInput').value += b.textContent; });
   });
 
   document.getElementById('fileBtn').addEventListener('click', () => document.getElementById('fileInput').click());
-  document.getElementById('fileInput').addEventListener('change', (e) => {
+  document.getElementById('fileInput').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
     const isImage = file.type.startsWith('image/');
-    const reader = new FileReader();
-    reader.onload = () => {
-      sendMessage(document.getElementById('msgInput').value, {
-        name: file.name,
-        data: isImage ? reader.result : null,
-        isImage
-      });
+    const finish = (data) => {
+      sendMsg(document.getElementById('msgInput').value, { name: file.name, data, isImage });
       document.getElementById('msgInput').value = '';
     };
-    if (isImage) reader.readAsDataURL(file);
-    else reader.onload();
+    if (isImage) {
+      const r = new FileReader();
+      r.onload = () => finish(r.result);
+      r.readAsDataURL(file);
+    } else finish(null);
     e.target.value = '';
   });
 
-  document.getElementById('micMsgBtn').addEventListener('click', () => {
-    startVoiceInput(txt => {
-      document.getElementById('msgInput').value = txt;
+  function listenVoice(cb) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert('Speech recognition supported nahi hai.');
+    const rec = new SR();
+    rec.lang = 'hi-IN';
+    rec.onresult = e => cb(e.results[0][0].transcript);
+    rec.start();
+  }
+
+  document.getElementById('micBtn').addEventListener('click', () => {
+    listenVoice(t => { document.getElementById('msgInput').value = t; });
+  });
+
+  document.getElementById('voiceCmdBtn').addEventListener('click', () => {
+    listenVoice(t => {
+      const lower = t.toLowerCase();
+      const match = getContacts().find(c => lower.includes(c.name.toLowerCase()));
+      if (!match) return alert('Contact nahi mila. Pehle contact add karein.');
+      openRoom(match.phoneKey);
+      sendMsg(t, null, match.phoneKey);
     });
   });
 
-  // Home strip voice command: e.g. "Raj ko bolo hi raj"
-  document.getElementById('voiceCommandBtn').addEventListener('click', () => {
-    startVoiceInput(txt => {
-      const lower = norm(txt);
-      const matched = state.contacts.find(c => lower.includes(norm(c.name)));
-      if (!matched) {
-        alert(`Contact nahi mila. "${txt}" — pehle contact add karein.`);
-        return;
-      }
-      openRoom(matched.id);
-      sendMessage(txt, null, matched.id);
-    });
-  });
-
-  document.getElementById('roomSpeakLastBtn').addEventListener('click', () => {
-    const msgs = state.messages[activeContactId] || [];
+  document.getElementById('speakLastBtn').addEventListener('click', () => {
+    const msgs = db.messages[threadIdFor(db.user.phoneKey, activePhoneKey)] || [];
     const last = msgs[msgs.length - 1];
-    if (last && last.text) speakText(last.text, last.senderBird || state.me.bird);
+    if (last && last.text) speak(last.text, last.fromBird);
   });
 
-  document.getElementById('searchInput').addEventListener('input', renderChatList);
+  document.getElementById('searchInput').addEventListener('input', renderChats);
 
   if (channel) {
-    channel.onmessage = (ev) => {
-      if (ev.data?.type === 'sync') {
-        const incoming = ev.data.state;
-        // Agar dusre tab ne mujhe (state.me.name) message bheja hai
-        for (const [cid, list] of Object.entries(incoming.messages || {})) {
-          const last = list[list.length - 1];
-          if (!last) continue;
-          if (norm(last.to) === norm(state.me.name) && norm(last.from) !== norm(state.me.name)) {
-            const senderContact = addContactSilent(last.from, last.senderBird || 'tota');
-            const myList = state.messages[senderContact.id] || [];
-            if (!myList.some(x => x.id === last.id)) {
-              myList.push(last);
-              state.messages[senderContact.id] = myList;
-              if (activeContactId === senderContact.id) {
-                renderMessages();
-              } else {
-                state.unread[senderContact.id] = (state.unread[senderContact.id] || 0) + 1;
-              }
-              saveState(false);
-              renderChatList();
-            }
-          }
-        }
+    channel.onmessage = ev => {
+      if (ev.data?.type !== 'sync' || !db.user) return;
+      const incoming = ev.data.db;
+      for (const list of Object.values(incoming.messages || {})) {
+        const last = list[list.length - 1];
+        if (last) ingestIncomingMsg(last);
       }
     };
   }
 
-  renderHeader();
-  renderChatList();
-  initFirebaseIfConfigured();
+  bootApp();
 })();
 </script>
 </body>
