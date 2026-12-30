@@ -1,1235 +1,824 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Zchat • AI Bird Messenger</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            obsidian: '#0b0f19',
-            surface: '#111827',
-            card: 'rgba(23, 32, 52, 0.72)',
-          }
-        }
-      }
-    };
-  </script>
+  <title>Zchat</title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg: #0b141a;
+      --panel: #111b21;
+      --panel-2: #202c33;
+      --accent: #00a884;
+      --accent-dark: #008069;
+      --text: #e9edef;
+      --muted: #8696a0;
+      --border: #222e35;
+      --incoming: #202c33;
+      --outgoing: #005c4b;
+      --danger: #ef4444;
     }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       overflow: hidden;
-      background: radial-gradient(circle at 20% 0%, #172554 0%, #0b0f19 52%, #05070d 100%);
-      color: #f1f5f9;
-      font-family: 'Inter', sans-serif;
+    }
+    .app {
+      display: flex; flex-direction: column; height: 100dvh; max-width: 540px;
+      margin: 0 auto; background: var(--bg); border-inline: 1px solid var(--border);
+      position: relative;
     }
 
-    /* Hide scrollbars nicely */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Top Bar */
+    .topbar {
+      height: 58px; padding: 0 14px; background: var(--panel);
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-title { font-weight: 700; font-size: 17px; line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; height: 36px; padding: 0 12px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;
+    }
+    .icon-btn.primary { background: var(--accent); color: #06241d; border: none; }
+    .icon-btn.circle { width: 38px; padding: 0; justify-content: center; }
 
-    /* Glassmorphism utility */
-    .glass {
-      background: rgba(17, 24, 39, 0.68);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    /* Live Companion Strip (Compact) */
+    .companion-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; background: #15222a; border-bottom: 1px solid var(--border);
+      gap: 10px; flex-shrink: 0;
     }
-    .glass-strong {
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .bird-badge {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--panel-2);
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+      border: 1px solid rgba(0,168,132,.35);
     }
+    .bird-badge.speaking { animation: pulse 0.7s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+    .companion-text { flex: 1; min-width: 0; }
+    .companion-name { font-size: 13px; font-weight: 700; }
+    .companion-status { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Bird Animations */
-    @keyframes birdBreath {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-6px) rotate(-1.5deg); }
-    }
-    @keyframes birdBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.1); }
-    }
-    @keyframes wingFlap {
-      0%, 100% { transform: rotate(0deg) translateY(0px); }
-      50% { transform: rotate(-28deg) translateY(-6px); }
-    }
-    @keyframes wingFlapFast {
-      0%, 100% { transform: rotate(12deg) translateY(0px); }
-      50% { transform: rotate(-42deg) translateY(-10px); }
-    }
-    @keyframes beakTalk {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(14deg); }
-    }
-    @keyframes tailWag {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(6deg); }
-    }
-    @keyframes audioPulse {
-      0% { transform: scale(0.92); opacity: 0.85; }
-      70% { transform: scale(1.28); opacity: 0; }
-      100% { transform: scale(1.28); opacity: 0; }
-    }
-    @keyframes flyAcross {
-      0% { transform: translate(-120vw, 24vh) scale(0.55) rotate(-10deg); opacity: 0; }
-      15% { opacity: 1; }
-      50% { transform: translate(0vw, -8vh) scale(1.08) rotate(3deg); opacity: 1; }
-      85% { opacity: 1; }
-      100% { transform: translate(120vw, -22vh) scale(0.6) rotate(12deg); opacity: 0; }
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.86) translateY(18px); opacity: 0; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    @keyframes micPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
-      50% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+    /* Views */
+    .view { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+    .view.active { display: flex; }
+
+    /* Search */
+    .search-wrap { padding: 8px 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .search-input {
+      width: 100%; background: var(--panel-2); color: var(--text); border: none;
+      border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none;
     }
 
-    .bird-idle .bird-body-group {
-      animation: birdBreath 3.2s ease-in-out infinite;
-      transform-origin: center;
+    /* Contact / Chat List */
+    .chat-list { flex: 1; overflow-y: auto; }
+    .chat-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.04); cursor: pointer;
     }
-    .bird-idle .bird-wing {
-      animation: wingFlap 4.5s ease-in-out infinite;
-      transform-origin: 58px 66px;
+    .chat-row:active { background: var(--panel-2); }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--panel-2);
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+      position: relative;
     }
-    .bird-idle .bird-tail {
-      animation: tailWag 3.6s ease-in-out infinite;
-      transform-origin: 42px 88px;
+    .chat-meta { flex: 1; min-width: 0; }
+    .chat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .chat-name { font-weight: 600; font-size: 15px; }
+    .chat-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .chat-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 3px; }
+    .chat-last { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge {
+      background: var(--accent); color: #052019; font-size: 11px; font-weight: 700;
+      min-width: 20px; height: 20px; border-radius: 999px; padding: 0 6px;
+      display: inline-grid; place-items: center; flex-shrink: 0;
     }
-    .bird-eye-lid {
-      transform-origin: center;
-      transform-box: fill-box;
-      animation: birdBlink 4.8s ease-in-out infinite;
+    .empty { padding: 40px 24px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    /* Chat Room */
+    .messages {
+      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      background-image: radial-gradient(rgba(255,255,255,.03) 1px, transparent 0);
+      background-size: 20px 20px;
     }
-    .bird-speaking .bird-beak-lower {
-      animation: beakTalk 0.22s ease-in-out infinite;
-      transform-origin: 86px 47px;
+    .msg {
+      max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 14px; line-height: 1.35;
+      position: relative; word-wrap: break-word;
     }
-    .bird-speaking .bird-body-group {
-      animation: birdBreath 0.9s ease-in-out infinite;
-      transform-origin: center;
+    .msg.in { align-self: flex-start; background: var(--incoming); border-top-left-radius: 3px; }
+    .msg.out { align-self: flex-end; background: var(--outgoing); border-top-right-radius: 3px; }
+    .msg-bird { font-size: 11px; color: #9ae6d4; margin-bottom: 3px; display: flex; align-items: center; gap: 5px; }
+    .msg-time { font-size: 10px; color: rgba(233,237,239,.65); text-align: right; margin-top: 4px; }
+    .msg img { max-width: 100%; border-radius: 8px; display: block; margin-bottom: 4px; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px;
+      background: rgba(0,0,0,.25); border-radius: 8px; font-size: 12px; margin-bottom: 4px;
     }
-    .bird-flying .bird-wing {
-      animation: wingFlapFast 0.24s ease-in-out infinite !important;
-      transform-origin: 58px 66px;
+    .speak-link {
+      background: none; border: none; color: #a7f3d0; font-size: 11px; padding: 0;
+      margin-top: 4px; cursor: pointer; text-decoration: underline;
     }
-    .pulse-ring {
-      animation: audioPulse 1.4s ease-out infinite;
+
+    /* Composer */
+    .composer {
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+      background: var(--panel); border-top: 1px solid var(--border); flex-shrink: 0;
     }
-    .fly-overlay-active {
-      animation: flyAcross 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .composer input[type="text"] {
+      flex: 1; background: var(--panel-2); color: var(--text); border: none;
+      border-radius: 20px; padding: 10px 14px; font-size: 14px; outline: none; min-width: 0;
     }
-    .card-pop {
-      animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .emoji-bar {
+      display: none; gap: 8px; padding: 8px 12px; background: var(--panel);
+      border-top: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
     }
-    .mic-recording {
-      animation: micPulse 1.3s infinite;
-      background: linear-gradient(135deg, #f43f5e, #e11d48) !important;
+    .emoji-bar.open { display: flex; }
+    .emoji-bar button {
+      background: var(--panel-2); border: none; border-radius: 8px; font-size: 18px;
+      padding: 4px 8px; cursor: pointer;
+    }
+
+    /* Profile / Setup */
+    .form-wrap { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card h3 { margin: 0; font-size: 14px; color: var(--accent); }
+    label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
+    input, select, textarea {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .btn {
+      background: var(--accent); color: #052019; border: none; border-radius: 10px;
+      padding: 11px 14px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      height: 56px; background: var(--panel); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; flex-shrink: 0;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--accent); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65);
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h3 { margin: 0; font-size: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Flying Bird Toast */
+    .fly-overlay {
+      display: none; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+      align-items: center; justify-content: center;
+    }
+    .fly-overlay.active { display: flex; }
+    .fly-pill {
+      background: rgba(17,27,33,.95); border: 1px solid var(--accent);
+      padding: 12px 18px; border-radius: 999px; display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+      animation: flyInOut 1.6s ease forwards;
+    }
+    @keyframes flyInOut {
+      0% { transform: translate(-120px, 30px) scale(.8); opacity: 0; }
+      25% { transform: translate(0, 0) scale(1); opacity: 1; }
+      80% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(140px, -30px) scale(.9); opacity: 0; }
     }
   </style>
 </head>
-<body class="flex items-center justify-center w-full h-full">
-
-  <!-- Mobile-First App Shell -->
-  <div id="app" class="relative w-full h-full max-w-[440px] mx-auto flex flex-col bg-[#0b0f19]/90 md:h-[94vh] md:max-h-[860px] md:rounded-[34px] md:border md:border-white/10 md:shadow-2xl overflow-hidden">
-
-    <!-- Top Bar -->
-    <header class="glass-strong z-20 px-4 pt-3 pb-3 flex items-center justify-between border-b border-white/10 shrink-0">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/20">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 7h.01" />
-            <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" />
-            <path d="m20 7 2 .5-2 .5" />
-            <path d="M10 18v3" />
-            <path d="M14 17.75V21" />
-            <path d="M7 18a6 6 0 0 0 3.84-10.61" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none bg-gradient-to-r from-white via-sky-100 to-emerald-200 bg-clip-text text-transparent">Zchat</h1>
-          <p class="text-[10px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-            AI Bird Trial
-          </p>
+<body>
+<div class="app">
+  <!-- CHATS VIEW -->
+  <section id="viewChats" class="view active">
+    <div class="topbar">
+      <div class="brand">
+        <div class="avatar" style="width:36px;height:36px;font-size:18px;" id="myBirdHeader">🕊️</div>
+        <div style="min-width:0;">
+          <div class="brand-title">Zchat</div>
+          <div class="brand-sub" id="myIdentityLabel">Azghar • Kabutar</div>
         </div>
       </div>
-
-      <!-- Quick User Switcher Pill -->
-      <button id="userSwitcherBtn" onclick="toggleActiveUser()" class="flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-white/15 hover:border-sky-400/50 active:scale-95 transition">
-        <span id="switcherDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-        <span id="switcherLabel" class="text-xs font-semibold text-white">Azghar • Kabutar</span>
-        <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" />
-        </svg>
-      </button>
-    </header>
-
-    <!-- Main Content Viewport -->
-    <main class="relative flex-1 overflow-hidden">
-
-      <!-- TAB 1: DASHBOARD -->
-      <section id="tab-dashboard" class="w-full h-full overflow-y-auto no-scrollbar p-4 pb-24 space-y-4">
-
-        <!-- Live Bird Stage -->
-        <div class="relative rounded-3xl glass p-4 overflow-hidden border border-white/10">
-          <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-sky-500/15 blur-2xl pointer-events-none"></div>
-          <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
-
-          <div class="flex items-center justify-between mb-1">
-            <div>
-              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live Companion</p>
-              <h2 id="dashBirdTitle" class="text-lg font-bold text-white flex items-center gap-2">
-                Azghar ka Kabutar
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold">Idle</span>
-              </h2>
-            </div>
-            <button onclick="testCurrentBirdVoice()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1.5 active:scale-95 transition">
-              <svg class="w-3.5 h-3.5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-              </svg>
-              Voice
-            </button>
-          </div>
-
-          <!-- Animated Bird SVG Container -->
-          <div class="relative flex flex-col items-center justify-center py-2">
-            <div id="dashBirdRing" class="hidden absolute w-36 h-36 rounded-full border-2 border-sky-400/60 pulse-ring pointer-events-none"></div>
-            <div id="dashBirdContainer" class="w-40 h-36 flex items-center justify-center cursor-pointer active:scale-95 transition" onclick="testCurrentBirdVoice()">
-              <!-- Injected via JS -->
-            </div>
-            <!-- Live Speech Bubble -->
-            <div id="dashSpeechBubble" class="mt-1 px-4 py-2 rounded-2xl bg-white/10 border border-white/10 text-xs text-slate-200 text-center max-w-[92%] leading-relaxed">
-              "Assalam! Mujhse kaho kisko message le jana hai..."
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Voice Command Bar -->
-        <div class="glass rounded-3xl p-4 space-y-3 border border-white/10">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              Quick Bird Command
-            </h3>
-            <span id="dashTargetLabel" class="text-[11px] text-slate-400">Sending to: <strong class="text-emerald-300">Raj</strong></span>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <input id="dashQuickInput" type="text"
-              placeholder='e.g. "Raj ko msg le jao aur kaho hi raj..."'
-              class="flex-1 min-w-0 bg-black/35 border border-white/10 rounded-2xl px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60"
-              onkeydown="if(event.key==='Enter') handleQuickSend()" />
-            <button id="dashMicBtn" onclick="startVoiceRecognition('dashQuickInput')" class="w-11 h-11 shrink-0 rounded-2xl bg-white/10 hover:bg-white/15 flex items-center justify-center text-white active:scale-95 transition" title="Speak command">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                <line x1="12" x2="12" y1="19" y2="22" />
-              </svg>
-            </button>
-            <button onclick="handleQuickSend()" class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-sky-500/25 active:scale-95 transition" title="Fly Bird!">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-400 leading-snug">
-            Tip: Speak naturally like <span class="text-sky-300">"Raj ko kaho hi raj how are you today"</span> — the bird will extract & deliver it!
-          </p>
-        </div>
-
-        <!-- Incoming Bird Mail / Unread Notifications -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h3 class="text-sm font-bold text-white">Bird-Mail Inbox</h3>
-            <span id="dashUnreadCount" class="text-[11px] font-semibold text-sky-300">0 new</span>
-          </div>
-          <div id="dashAlertsList" class="space-y-2.5">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: CHATS / CONTACTS -->
-      <section id="tab-chats" class="hidden w-full h-full flex flex-col">
-        <!-- Contact List View -->
-        <div id="contactListView" class="w-full h-full overflow-y-auto no-scrollbar p-4 pb-24 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-white">Chats</h2>
-            <span class="text-xs text-slate-400">2 Trial Contacts</span>
-          </div>
-
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-            </svg>
-            <input type="text" placeholder="Search Azghar or Raj..." oninput="renderContacts(this.value)"
-              class="w-full bg-black/30 border border-white/10 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/50" />
-          </div>
-
-          <div id="contactsContainer" class="space-y-2.5 pt-1">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-
-        <!-- Active Chat Thread View -->
-        <div id="chatThreadView" class="hidden w-full h-full flex flex-col bg-[#080c15]">
-          <!-- Chat Header -->
-          <div class="glass-strong px-3 py-2.5 flex items-center justify-between border-b border-white/10 shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <button onclick="closeChatThread()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white shrink-0">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="m15 18-6-6 6-6" />
-                </svg>
-              </button>
-              <div id="chatHeaderAvatar" class="w-10 h-10 rounded-2xl bg-slate-800 flex items-center justify-center overflow-hidden shrink-0"></div>
-              <div class="min-w-0">
-                <h3 id="chatHeaderName" class="text-sm font-bold text-white truncate">Raj</h3>
-                <p id="chatHeaderSub" class="text-[11px] text-emerald-400 flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online • Tota AI
-                </p>
-              </div>
-            </div>
-            <button onclick="replayLatestIncoming()" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-[11px] font-semibold text-sky-300 active:scale-95 transition shrink-0">
-              Play Bird
-            </button>
-          </div>
-
-          <!-- Messages Stream -->
-          <div id="messagesContainer" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3">
-            <!-- Populated by JS -->
-          </div>
-
-          <!-- Emoji Picker Popover -->
-          <div id="emojiPicker" class="hidden mx-3 mb-2 p-2.5 glass-strong rounded-2xl border border-white/15 grid grid-cols-8 gap-1.5 text-xl">
-            <button onclick="insertEmoji('😊')" class="hover:scale-125 transition">😊</button>
-            <button onclick="insertEmoji('😂')" class="hover:scale-125 transition">😂</button>
-            <button onclick="insertEmoji('🙏')" class="hover:scale-125 transition">🙏</button>
-            <button onclick="insertEmoji('❤️')" class="hover:scale-125 transition">❤️</button>
-            <button onclick="insertEmoji('👍')" class="hover:scale-125 transition">👍</button>
-            <button onclick="insertEmoji('🕊️')" class="hover:scale-125 transition">🕊️</button>
-            <button onclick="insertEmoji('🦜')" class="hover:scale-125 transition">🦜</button>
-            <button onclick="insertEmoji('✈️')" class="hover:scale-125 transition">✈️</button>
-            <button onclick="insertEmoji('🔥')" class="hover:scale-125 transition">🔥</button>
-            <button onclick="insertEmoji('🎉')" class="hover:scale-125 transition">🎉</button>
-            <button onclick="insertEmoji('😎')" class="hover:scale-125 transition">😎</button>
-            <button onclick="insertEmoji('🤝')" class="hover:scale-125 transition">🤝</button>
-            <button onclick="insertEmoji('📍')" class="hover:scale-125 transition">📍</button>
-            <button onclick="insertEmoji('⏰')" class="hover:scale-125 transition">⏰</button>
-            <button onclick="insertEmoji('🚀')" class="hover:scale-125 transition">🚀</button>
-            <button onclick="insertEmoji('💬')" class="hover:scale-125 transition">💬</button>
-          </div>
-
-          <!-- Chat Composer -->
-          <div class="glass-strong px-2.5 pt-2.5 pb-20 sm:pb-20 border-t border-white/10 shrink-0">
-            <div class="flex items-center gap-1.5">
-              <!-- Emoji -->
-              <button onclick="toggleEmojiPicker()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-lg shrink-0" title="Emoji">
-                😊
-              </button>
-              <!-- File Upload -->
-              <label class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-300 cursor-pointer shrink-0" title="Upload image or file">
-                <input id="fileUploadInput" type="file" class="hidden" accept="image/*,.pdf,.doc,.docx,.txt" onchange="handleFileUpload(event)" />
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                </svg>
-              </label>
-              <!-- Text Input -->
-              <input id="chatInput" type="text" placeholder="Type message..."
-                class="flex-1 min-w-0 bg-black/40 border border-white/10 rounded-2xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60"
-                onkeydown="if(event.key==='Enter') sendChatMessage()" />
-              <!-- Mic -->
-              <button id="chatMicBtn" onclick="startVoiceRecognition('chatInput')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center text-white shrink-0" title="Voice input">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                </svg>
-              </button>
-              <!-- Send with Bird -->
-              <button onclick="sendChatMessage()" class="w-10 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-sky-500/20 active:scale-95 transition shrink-0" title="Send with Bird">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <line x1="22" y1="2" x2="11" y2="13" />
-                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: PROFILE -->
-      <section id="tab-profile" class="hidden w-full h-full overflow-y-auto no-scrollbar p-4 pb-24 space-y-4">
-        <div class="glass rounded-3xl p-5 flex flex-col items-center text-center border border-white/10">
-          <div id="profileAvatarPreview" class="w-28 h-28 flex items-center justify-center mb-2"></div>
-          <h2 id="profileName" class="text-xl font-bold text-white">Azghar</h2>
-          <p id="profileRole" class="text-xs text-sky-300 font-medium mt-0.5">Active AI Assistant: Kabutar (Pigeon)</p>
-        </div>
-
-        <!-- Choose Bird Assistant -->
-        <div class="glass rounded-3xl p-4 space-y-3 border border-white/10">
-          <h3 class="text-sm font-bold text-white">Choose Your AI Bird</h3>
-          <div class="grid grid-cols-2 gap-3">
-            <button id="selectKabutarBtn" onclick="changeUserBird('kabutar')" class="rounded-2xl p-3 border text-center transition active:scale-95">
-              <div class="text-2xl mb-1">🕊️</div>
-              <div class="text-sm font-bold text-white">Kabutar</div>
-              <div class="text-[11px] text-slate-400">Warm & Smart</div>
-            </button>
-            <button id="selectTotaBtn" onclick="changeUserBird('tota')" class="rounded-2xl p-3 border text-center transition active:scale-95">
-              <div class="text-2xl mb-1">🦜</div>
-              <div class="text-sm font-bold text-white">Tota</div>
-              <div class="text-[11px] text-slate-400">Lively & Bright</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Voice Settings Preview -->
-        <div class="glass rounded-3xl p-4 space-y-3 border border-white/10">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">Voice Preview</h3>
-            <button onclick="testCurrentBirdVoice()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-semibold hover:bg-sky-500/30 transition">
-              Test Voice
-            </button>
-          </div>
-          <div id="voiceSpecInfo" class="text-xs text-slate-400 bg-black/30 rounded-2xl p-3 space-y-1">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-
-        <!-- Demo Controls -->
-        <div class="glass rounded-3xl p-4 space-y-2.5 border border-white/10">
-          <h3 class="text-sm font-bold text-white">Trial Controls</h3>
-          <p class="text-xs text-slate-400">Open this page in two browser tabs side-by-side to test live message sync between Azghar & Raj!</p>
-          <button onclick="resetDemoData()" class="w-full py-2.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold active:scale-95 transition">
-            Reset Demo Chat Data
-          </button>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Bottom Tab Navigation -->
-    <nav class="glass-strong z-20 px-3 py-2 flex items-center justify-around border-t border-white/10 shrink-0 absolute bottom-0 left-0 right-0">
-      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-sky-400 transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-          <polyline points="9 22 9 12 15 12 15 22" />
-        </svg>
-        <span class="text-[10px] font-semibold">Home</span>
-      </button>
-      <button onclick="switchTab('chats')" id="nav-chats" class="relative flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-slate-400 transition">
-        <span id="navChatBadge" class="hidden absolute top-0.5 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">1</span>
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-        <span class="text-[10px] font-semibold">Chats</span>
-      </button>
-      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-slate-400 transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-        <span class="text-[10px] font-semibold">Profile</span>
-      </button>
-    </nav>
-
-    <!-- Flying Bird Transition Overlay -->
-    <div id="flyingOverlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center overflow-hidden">
-      <div id="flyingBirdBox" class="w-44 h-40"></div>
+      <button class="icon-btn primary" id="openAddContactBtn">+ Contact</button>
     </div>
 
-    <!-- Incoming Bird Delivery Modal Card -->
-    <div id="deliveryModal" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="card-pop w-full max-w-[360px] glass-strong rounded-3xl p-5 border border-white/15 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between">
-          <span id="deliveryBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold">
-            Incoming Bird-Mail
-          </span>
-          <button onclick="closeDeliveryModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
-        </div>
+    <div class="companion-strip">
+      <div class="bird-badge" id="liveBirdIcon">🕊️</div>
+      <div class="companion-text">
+        <div class="companion-name" id="liveBirdTitle">Kabutar Ready</div>
+        <div class="companion-status" id="liveBirdStatus">Contact chuno aur msg bhejo</div>
+      </div>
+      <button class="icon-btn" id="voiceCommandBtn" title="Voice Command">🎤 Bol</button>
+    </div>
 
-        <div class="relative flex flex-col items-center">
-          <div class="absolute w-32 h-32 rounded-full border-2 border-emerald-400/50 pulse-ring pointer-events-none"></div>
-          <div id="deliveryBirdSvg" class="w-36 h-32 flex items-center justify-center"></div>
-          <p id="deliveryFromText" class="text-xs text-slate-400 mt-1">Azghar ka Kabutar keh raha hai:</p>
-          <div id="deliveryMessageBubble" class="mt-2 w-full rounded-2xl bg-white/10 border border-white/10 p-3.5 text-sm font-medium text-white text-center leading-relaxed">
-            "Hi Raj, how are you today?"
-          </div>
-        </div>
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="text" placeholder="Search contacts..." />
+    </div>
 
-        <!-- Quick Reply inside Delivery Card -->
-        <div class="space-y-2">
-          <div class="flex items-center gap-2">
-            <input id="deliveryReplyInput" type="text" placeholder="Reply via bird..."
-              class="flex-1 min-w-0 bg-black/40 border border-white/10 rounded-2xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/60"
-              onkeydown="if(event.key==='Enter') sendQuickDeliveryReply()" />
-            <button id="deliveryMicBtn" onclick="startVoiceRecognition('deliveryReplyInput')" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white shrink-0">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              </svg>
-            </button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="replayDeliverySpeech()" class="py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white">
-              Speak Again
-            </button>
-            <button onclick="sendQuickDeliveryReply()" class="py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-emerald-500 text-xs font-bold text-white shadow-lg shadow-sky-500/20">
-              Send Reply Bird
-            </button>
-          </div>
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-tab="chats">💬 Chats</button>
+      <button class="nav-btn" data-tab="profile">⚙️ Profile & Sync</button>
+    </div>
+  </section>
+
+  <!-- CHAT ROOM VIEW -->
+  <section id="viewRoom" class="view">
+    <div class="topbar">
+      <div class="brand">
+        <button class="icon-btn circle" id="backToChatsBtn">←</button>
+        <div class="avatar" style="width:36px;height:36px;font-size:18px;" id="roomAvatar">🦜</div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="roomName">Raj</div>
+          <div class="brand-sub" id="roomSub">Tota • Tap msg to hear</div>
         </div>
+      </div>
+      <button class="icon-btn" id="roomSpeakLastBtn">🔊 Suno</button>
+    </div>
+
+    <div class="messages" id="messagesBox"></div>
+
+    <div class="emoji-bar" id="emojiBar">
+      <button>😊</button><button>😂</button><button>❤️</button><button>🙏</button>
+      <button>🕊️</button><button>🦜</button><button>👍</button><button>🔥</button><button>📍</button>
+    </div>
+
+    <div class="composer">
+      <button class="icon-btn circle" id="emojiToggleBtn">😊</button>
+      <button class="icon-btn circle" id="fileBtn">📎</button>
+      <input type="file" id="fileInput" hidden />
+      <input type="text" id="msgInput" placeholder="Message likho ya mic dabao..." />
+      <button class="icon-btn circle" id="micMsgBtn">🎤</button>
+      <button class="icon-btn primary circle" id="sendMsgBtn">➤</button>
+    </div>
+  </section>
+
+  <!-- PROFILE & SYNC VIEW -->
+  <section id="viewProfile" class="view">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-title">Profile & Sync</div>
+      </div>
+      <button class="icon-btn" id="saveProfileBtn">Save</button>
+    </div>
+
+    <div class="form-wrap">
+      <div class="card">
+        <h3>Mera Profile (Dusre Mobile Pe Same Naam Rakhein)</h3>
+        <label>Aapka Naam (ID)
+          <input id="myNameInput" type="text" placeholder="e.g. Azghar" />
+        </label>
+        <label>Mera AI Assistant
+          <select id="myBirdSelect">
+            <option value="kabutar">🕊️ Kabutar (Pigeon)</option>
+            <option value="tota">🦜 Tota (Parrot)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>Firebase Live Sync (2 Alag Mobiles Ke Liye)</h3>
+        <label>Firebase Config JSON (Optional — blank rakha to local demo chalega)
+          <textarea id="firebaseConfigInput" rows="5" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
+        </label>
+        <div class="brand-sub" id="syncStatusText">Mode: Local / Same-Device Demo</div>
       </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-strong border border-white/15 text-xs font-semibold text-white shadow-xl whitespace-nowrap"></div>
+    <div class="bottom-nav">
+      <button class="nav-btn" data-tab="chats">💬 Chats</button>
+      <button class="nav-btn active" data-tab="profile">⚙️ Profile & Sync</button>
+    </div>
+  </section>
+</div>
 
+<!-- ADD CONTACT MODAL -->
+<div class="modal-backdrop" id="addContactModal">
+  <div class="modal">
+    <h3>Add Contact</h3>
+    <label>Contact Naam (Dusre mobile ka exact profile naam)
+      <input id="contactNameInput" type="text" placeholder="e.g. Raj" />
+    </label>
+    <label>Uska AI Assistant
+      <select id="contactBirdSelect">
+        <option value="tota">🦜 Tota (Parrot)</option>
+        <option value="kabutar">🕊️ Kabutar (Pigeon)</option>
+      </select>
+    </label>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelContactBtn">Cancel</button>
+      <button class="btn" id="saveContactBtn">Add</button>
+    </div>
   </div>
+</div>
 
-  <script>
-    // =========================================================================
-    // STATE & STORAGE (Two-user trial synced across tabs via localStorage)
-    // =========================================================================
-    const STORAGE_KEY = 'zchat_trial_state_v1';
+<!-- FLYING BIRD OVERLAY -->
+<div class="fly-overlay" id="flyOverlay">
+  <div class="fly-pill">
+    <span id="flyBirdIcon" style="font-size:22px;">🕊️</span>
+    <span id="flyText">Kabutar message le ja raha hai...</span>
+  </div>
+</div>
 
-    const DEFAULT_STATE = {
-      users: {
-        azghar: { id: 'azghar', name: 'Azghar', bird: 'kabutar', online: true },
-        raj: { id: 'raj', name: 'Raj', bird: 'tota', online: true }
-      },
-      messages: [
-        {
-          id: 'm1',
-          from: 'azghar',
-          to: 'raj',
-          bird: 'kabutar',
-          text: 'Hi Raj, how are you today?',
-          spokenText: 'Hi Raj, how are you today?',
-          timestamp: Date.now() - 1000 * 60 * 12,
-          read: false,
-          attachment: null
-        },
-        {
-          id: 'm2',
-          from: 'raj',
-          to: 'azghar',
-          bird: 'tota',
-          text: 'I am fine today! Kal hum Bangalore jayenge kya?',
-          spokenText: 'Azghar, Raj ne kaha hai wo theek hai, aur pucha hai kya kal Bangalore jayenge?',
-          timestamp: Date.now() - 1000 * 60 * 6,
-          read: false,
-          attachment: null
-        }
-      ]
+<script>
+(() => {
+  // Optional: Paste Firebase config here for cross-device real-time sync
+  const DEFAULT_FIREBASE_CONFIG = null;
+
+  const BIRD_META = {
+    kabutar: { emoji: '🕊️', label: 'Kabutar' },
+    tota:    { emoji: '🦜', label: 'Tota' }
+  };
+
+  const STORAGE_KEY = 'zchat_v2_state';
+  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('zchat_v2_channel') : null;
+
+  let state = loadState();
+  let activeContactId = null;
+  let fsDb = null;
+  let fsUnsub = null;
+
+  function defaultState() {
+    return {
+      me: { name: 'Azghar', bird: 'kabutar' },
+      firebaseConfigText: DEFAULT_FIREBASE_CONFIG ? JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2) : '',
+      contacts: [
+        { id: 'raj', name: 'Raj', bird: 'tota' }
+      ],
+      messages: {}, // { contactId: [ { id, from, to, senderBird, text, fileName, fileData, isImage, time, read } ] }
+      unread: {}    // { contactId: count }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return { ...defaultState(), ...parsed };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState(broadcast = true) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (broadcast && channel) channel.postMessage({ type: 'sync', state });
+  }
+
+  const norm = (s) => (s || '').trim().toLowerCase();
+  const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function speakText(text, birdKey) {
+    if (!text) return;
+    const icon = document.getElementById('liveBirdIcon');
+    icon.classList.add('speaking');
+    playBirdChirp(birdKey);
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.pitch = birdKey === 'tota' ? 1.35 : 1.05;
+      u.rate = 1.0;
+      u.onend = () => icon.classList.remove('speaking');
+      u.onerror = () => icon.classList.remove('speaking');
+      window.speechSynthesis.speak(u);
+    } else {
+      setTimeout(() => icon.classList.remove('speaking'), 900);
+    }
+  }
+
+  function playBirdChirp(birdKey) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = birdKey === 'tota' ? 'triangle' : 'sine';
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(birdKey === 'tota' ? 1400 : 520, now);
+      osc.frequency.exponentialRampToValueAtTime(birdKey === 'tota' ? 2100 : 390, now + 0.18);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.23);
+    } catch {}
+  }
+
+  function triggerFlyAnimation(birdKey, text) {
+    const overlay = document.getElementById('flyOverlay');
+    document.getElementById('flyBirdIcon').textContent = (BIRD_META[birdKey] || BIRD_META.kabutar).emoji;
+    document.getElementById('flyText').textContent = text;
+    overlay.classList.remove('active');
+    void overlay.offsetWidth;
+    overlay.classList.add('active');
+    setTimeout(() => overlay.classList.remove('active'), 1650);
+  }
+
+  function renderHeader() {
+    const bm = BIRD_META[state.me.bird] || BIRD_META.kabutar;
+    document.getElementById('myBirdHeader').textContent = bm.emoji;
+    document.getElementById('myIdentityLabel').textContent = `${state.me.name} • ${bm.label}`;
+    document.getElementById('liveBirdIcon').textContent = bm.emoji;
+    document.getElementById('liveBirdTitle').textContent = `${bm.label} Ready`;
+  }
+
+  function renderChatList() {
+    const q = norm(document.getElementById('searchInput').value);
+    const list = document.getElementById('chatList');
+    const filtered = state.contacts.filter(c => norm(c.name).includes(q));
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty">Koi contact nahi mila.<br/>Upar <b>+ Contact</b> dabakar naam add karein.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(c => {
+      const bm = BIRD_META[c.bird] || BIRD_META.tota;
+      const msgs = state.messages[c.id] || [];
+      const last = msgs[msgs.length - 1];
+      const unread = state.unread[c.id] || 0;
+      const lastText = last
+        ? (last.fileName ? `📎 ${last.fileName}` : last.text)
+        : `Tap karke ${bm.label} se message bhejein`;
+      return `
+        <div class="chat-row" data-id="${c.id}">
+          <div class="avatar">${bm.emoji}</div>
+          <div class="chat-meta">
+            <div class="chat-top">
+              <span class="chat-name">${escapeHtml(c.name)}</span>
+              <span class="chat-time">${last ? last.time : ''}</span>
+            </div>
+            <div class="chat-bottom">
+              <span class="chat-last">${escapeHtml(lastText)}</span>
+              ${unread > 0 ? `<span class="badge">${unread}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('.chat-row').forEach(row => {
+      row.addEventListener('click', () => openRoom(row.dataset.id));
+    });
+  }
+
+  function openRoom(contactId) {
+    activeContactId = contactId;
+    const contact = state.contacts.find(c => c.id === contactId);
+    if (!contact) return;
+
+    const bm = BIRD_META[contact.bird] || BIRD_META.tota;
+    document.getElementById('roomAvatar').textContent = bm.emoji;
+    document.getElementById('roomName').textContent = contact.name;
+    document.getElementById('roomSub').textContent = `${bm.label} • Tap message to hear`;
+
+    const msgs = state.messages[contactId] || [];
+    const hadUnread = (state.unread[contactId] || 0) > 0;
+    state.unread[contactId] = 0;
+    saveState();
+    renderChatList();
+    renderMessages();
+    showView('viewRoom');
+
+    // Jab naya incoming message khule, sender ka bird bolkar sunaye
+    if (hadUnread && msgs.length) {
+      const lastIn = [...msgs].reverse().find(m => norm(m.from) !== norm(state.me.name));
+      if (lastIn && lastIn.text) {
+        const birdKey = lastIn.senderBird || state.me.bird;
+        const spoken = `${lastIn.from} ke ${BIRD_META[birdKey]?.label || 'bird'} ne kaha: ${lastIn.text}`;
+        triggerFlyAnimation(birdKey, `${lastIn.from} ka ${BIRD_META[birdKey]?.label || 'bird'} aaya!`);
+        document.getElementById('liveBirdStatus').textContent = spoken;
+        speakText(spoken, birdKey);
+      }
+    }
+  }
+
+  function renderMessages() {
+    const box = document.getElementById('messagesBox');
+    const msgs = state.messages[activeContactId] || [];
+    if (!msgs.length) {
+      box.innerHTML = `<div class="empty">Abhi koi message nahi hai. Pehla message bhejein!</div>`;
+      return;
+    }
+    box.innerHTML = msgs.map(m => {
+      const isOut = norm(m.from) === norm(state.me.name);
+      const birdEmoji = (BIRD_META[m.senderBird] || BIRD_META.kabutar).emoji;
+      const mediaHtml = m.fileName
+        ? (m.isImage && m.fileData
+            ? `<img src="${m.fileData}" alt="${escapeHtml(m.fileName)}" />`
+            : `<div class="file-chip">📎 ${escapeHtml(m.fileName)}</div>`)
+        : '';
+      return `
+        <div class="msg ${isOut ? 'out' : 'in'}" data-text="${encodeURIComponent(m.text || '')}" data-bird="${m.senderBird || 'kabutar'}">
+          <div class="msg-bird">${birdEmoji} ${escapeHtml(m.from)}</div>
+          ${mediaHtml}
+          ${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}
+          <div class="msg-time">${m.time}</div>
+          ${m.text ? `<button class="speak-link" type="button">🔊 Suno</button>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    box.querySelectorAll('.msg').forEach(el => {
+      el.addEventListener('click', () => {
+        const txt = decodeURIComponent(el.dataset.text || '');
+        if (txt) speakText(txt, el.dataset.bird);
+      });
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendMessage(text, attachment = null, targetContactId = activeContactId) {
+    const contact = state.contacts.find(c => c.id === targetContactId);
+    if (!contact) return;
+    const cleanText = (text || '').trim();
+    if (!cleanText && !attachment) return;
+
+    const msg = {
+      id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      from: state.me.name,
+      to: contact.name,
+      senderBird: state.me.bird,
+      text: cleanText,
+      fileName: attachment ? attachment.name : null,
+      fileData: attachment ? attachment.data : null,
+      isImage: attachment ? attachment.isImage : false,
+      time: nowTime(),
+      ts: Date.now()
     };
 
-    let state = loadState();
-    let activeUserId = 'azghar';
-    let currentChatPeerId = null;
-    let activeDeliveryMessage = null;
-    let recognition = null;
+    state.messages[contact.id] = state.messages[contact.id] || [];
+    state.messages[contact.id].push(msg);
+    saveState();
+    renderChatList();
+    if (activeContactId === contact.id) renderMessages();
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.warn('Storage load error', e);
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STATE));
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    }
+    const myBirdLabel = BIRD_META[state.me.bird]?.label || 'Kabutar';
+    triggerFlyAnimation(state.me.bird, `${myBirdLabel} ${contact.name} ko msg le ja raha hai...`);
+    document.getElementById('liveBirdStatus').textContent = `${contact.name} ko msg deliver hua`;
 
-    function saveState() {
+    // Firebase sync (if configured)
+    if (fsDb) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        await fsDb.collection('zchat_messages').add({
+          ...msg,
+          fromNorm: norm(msg.from),
+          toNorm: norm(msg.to)
+        });
       } catch (e) {
-        console.warn('Storage save error', e);
+        console.warn('Firestore write failed:', e);
       }
     }
+  }
 
-    // Listen for changes from another browser tab
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        state = JSON.parse(e.newValue);
-        renderAll();
-        showToast('New Bird-Mail arrived! 🕊️');
+  function startVoiceInput(onResult) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert('Is browser me Speech Recognition support nahi hai.');
+      return;
+    }
+    const rec = new SR();
+    rec.lang = 'hi-IN';
+    rec.interimResults = false;
+    document.getElementById('liveBirdStatus').textContent = 'Sun raha hoon... boliye';
+    rec.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      document.getElementById('liveBirdStatus').textContent = `"${transcript}"`;
+      onResult(transcript);
+    };
+    rec.onerror = () => {
+      document.getElementById('liveBirdStatus').textContent = 'Mic error — dobara try karein';
+    };
+    rec.start();
+  }
+
+  function initFirebaseIfConfigured() {
+    const raw = (state.firebaseConfigText || '').trim();
+    const statusEl = document.getElementById('syncStatusText');
+    if (!raw || !window.firebase) {
+      statusEl.textContent = 'Mode: Local / Same-Device Demo';
+      return;
+    }
+    try {
+      const cfg = JSON.parse(raw);
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      fsDb = firebase.firestore();
+      statusEl.textContent = 'Mode: Firebase Live Connected';
+      if (fsUnsub) fsUnsub();
+      const myNorm = norm(state.me.name);
+      fsUnsub = fsDb.collection('zchat_messages')
+        .where('toNorm', '==', myNorm)
+        .onSnapshot(snap => {
+          snap.docChanges().forEach(chg => {
+            if (chg.type !== 'added') return;
+            const d = chg.doc.data();
+            const senderContact = state.contacts.find(c => norm(c.name) === norm(d.from))
+              || addContactSilent(d.from, d.senderBird || 'tota');
+            const list = state.messages[senderContact.id] || [];
+            if (list.some(x => x.id === d.id)) return;
+            list.push(d);
+            list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+            state.messages[senderContact.id] = list;
+            if (activeContactId === senderContact.id) {
+              renderMessages();
+            } else {
+              state.unread[senderContact.id] = (state.unread[senderContact.id] || 0) + 1;
+            }
+            saveState(false);
+            renderChatList();
+          });
+        });
+    } catch {
+      statusEl.textContent = 'Mode: Invalid Firebase JSON (Local Demo)';
+    }
+  }
+
+  function addContactSilent(name, bird) {
+    const id = norm(name).replace(/[^a-z0-9]/g, '_') || ('c_' + Date.now());
+    const existing = state.contacts.find(c => c.id === id || norm(c.name) === norm(name));
+    if (existing) return existing;
+    const contact = { id, name: name.trim(), bird };
+    state.contacts.push(contact);
+    saveState();
+    return contact;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  // Events
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      if (tab === 'profile') {
+        document.getElementById('myNameInput').value = state.me.name;
+        document.getElementById('myBirdSelect').value = state.me.bird;
+        document.getElementById('firebaseConfigInput').value = state.firebaseConfigText || '';
+        showView('viewProfile');
+      } else {
+        showView('viewChats');
       }
     });
+  });
 
-    function getPeerId(uid = activeUserId) {
-      return uid === 'azghar' ? 'raj' : 'azghar';
-    }
+  document.getElementById('openAddContactBtn').addEventListener('click', () => {
+    document.getElementById('contactNameInput').value = '';
+    document.getElementById('addContactModal').classList.add('open');
+  });
+  document.getElementById('cancelContactBtn').addEventListener('click', () => {
+    document.getElementById('addContactModal').classList.remove('open');
+  });
+  document.getElementById('saveContactBtn').addEventListener('click', () => {
+    const name = document.getElementById('contactNameInput').value.trim();
+    const bird = document.getElementById('contactBirdSelect').value;
+    if (!name) return;
+    addContactSilent(name, bird);
+    document.getElementById('addContactModal').classList.remove('open');
+    renderChatList();
+  });
 
-    // =========================================================================
-    // EXPRESSIVE 2D SVG ANIMATED AVATARS (KABUTAR & TOTA)
-    // =========================================================================
-    function getKabutarSVG(stateClass = 'bird-idle') {
-      return `
-        <svg viewBox="0 0 120 110" class="w-full h-full overflow-visible ${stateClass}" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="pigeonBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#e2e8f0" />
-              <stop offset="65%" stop-color="#94a3b8" />
-              <stop offset="100%" stop-color="#64748b" />
-            </linearGradient>
-            <linearGradient id="pigeonWing" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#64748b" />
-              <stop offset="100%" stop-color="#334155" />
-            </linearGradient>
-            <linearGradient id="pigeonNeck" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="50%" stop-color="#a78bfa" />
-              <stop offset="100%" stop-color="#2dd4bf" />
-            </linearGradient>
-          </defs>
-          <!-- Soft shadow -->
-          <ellipse cx="62" cy="100" rx="28" ry="5" fill="rgba(0,0,0,0.32)" />
-          <!-- Feet -->
-          <path d="M55 88 L52 98 M52 98 L47 99 M52 98 L56 100" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M68 88 L68 98 M68 98 L63 99 M68 98 L73 100" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/>
-          <g class="bird-body-group">
-            <!-- Tail -->
-            <path class="bird-tail" d="M44 76 L16 88 L22 95 L48 86 Z" fill="#475569" />
-            <!-- Body -->
-            <path d="M38 68 C38 48, 56 38, 72 44 C84 49, 86 68, 78 81 C70 92, 46 92, 38 68 Z" fill="url(#pigeonBody)" />
-            <!-- Iridescent Neck Patch -->
-            <path d="M62 42 C72 43, 81 51, 80 62 C72 60, 62 55, 60 47 Z" fill="url(#pigeonNeck)" opacity="0.72" />
-            <!-- Head -->
-            <circle cx="72" cy="40" r="15" fill="url(#pigeonBody)" />
-            <!-- Cute Blush -->
-            <ellipse cx="75" cy="45" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.55" />
-            <!-- Beak -->
-            <polygon points="85,39 97,43 85,45" fill="#f59e0b" />
-            <polygon class="bird-beak-lower" points="85,45 94,47 84,48" fill="#d97706" />
-            <!-- Eye -->
-            <circle cx="77" cy="37" r="4.2" fill="#0f172a" class="bird-eye-lid" />
-            <circle cx="78.3" cy="35.6" r="1.4" fill="#ffffff" />
-            <!-- Wing -->
-            <g class="bird-wing">
-              <path d="M42 66 C45 50, 64 52, 68 65 C63 76, 48 80, 42 66 Z" fill="url(#pigeonWing)" />
-              <path d="M46 68 C53 64, 59 64, 64 66" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" opacity="0.6" />
-              <path d="M49 73 C54 70, 59 70, 62 71" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" opacity="0.5" />
-            </g>
-            <!-- Tiny Message Scroll -->
-            <g transform="translate(86, 44) rotate(12)">
-              <rect x="0" y="0" width="12" height="7" rx="2" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
-              <line x1="6" y1="0" x2="6" y2="7" stroke="#ef4444" stroke-width="1.2"/>
-            </g>
-          </g>
-        </svg>
-      `;
-    }
+  document.getElementById('saveProfileBtn').addEventListener('click', () => {
+    const name = document.getElementById('myNameInput').value.trim() || 'User';
+    const bird = document.getElementById('myBirdSelect').value;
+    const cfg = document.getElementById('firebaseConfigInput').value.trim();
+    state.me = { name, bird };
+    state.firebaseConfigText = cfg;
+    saveState();
+    renderHeader();
+    renderChatList();
+    initFirebaseIfConfigured();
+    showView('viewChats');
+  });
 
-    function getTotaSVG(stateClass = 'bird-idle') {
-      return `
-        <svg viewBox="0 0 120 110" class="w-full h-full overflow-visible ${stateClass}" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="parrotBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#4ade80" />
-              <stop offset="60%" stop-color="#16a34a" />
-              <stop offset="100%" stop-color="#15803d" />
-            </linearGradient>
-            <linearGradient id="parrotWing" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#22c55e" />
-              <stop offset="65%" stop-color="#0284c7" />
-              <stop offset="100%" stop-color="#1d4ed8" />
-            </linearGradient>
-          </defs>
-          <!-- Soft shadow -->
-          <ellipse cx="62" cy="100" rx="26" ry="5" fill="rgba(0,0,0,0.32)" />
-          <!-- Feet -->
-          <path d="M56 88 L54 98 M54 98 L49 99 M54 98 L58 100" stroke="#78716c" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M68 88 L68 98 M68 98 L63 99 M68 98 L73 100" stroke="#78716c" stroke-width="2.6" stroke-linecap="round"/>
-          <g class="bird-body-group">
-            <!-- Long Vibrant Tail -->
-            <path class="bird-tail" d="M44 76 L10 92 L18 99 L49 85 Z" fill="#0ea5e9" />
-            <path class="bird-tail" d="M45 78 L18 96 L24 100 L50 86 Z" fill="#ef4444" opacity="0.85" />
-            <!-- Head Crest -->
-            <path d="M62 27 C60 17, 67 15, 69 25" fill="#22c55e" />
-            <path d="M68 25 C69 14, 77 15, 75 26" fill="#4ade80" />
-            <!-- Body -->
-            <path d="M40 66 C40 46, 56 36, 72 42 C84 48, 86 68, 78 82 C69 93, 47 91, 40 66 Z" fill="url(#parrotBody)" />
-            <!-- Bright Cheek/Belly Accent -->
-            <ellipse cx="70" cy="68" rx="10" ry="14" fill="#bbf7d0" opacity="0.45" />
-            <!-- Head -->
-            <circle cx="71" cy="39" r="15.5" fill="url(#parrotBody)" />
-            <!-- White Eye Ring -->
-            <circle cx="76" cy="36" r="6.5" fill="#f8fafc" />
-            <!-- Eye -->
-            <circle cx="77" cy="36" r="3.8" fill="#0f172a" class="bird-eye-lid" />
-            <circle cx="78.2" cy="34.7" r="1.3" fill="#ffffff" />
-            <!-- Red Neck Ring -->
-            <path d="M58 49 Q71 57 82 50" stroke="#ef4444" stroke-width="3.2" fill="none" stroke-linecap="round" />
-            <!-- Curved Parrot Beak -->
-            <path d="M84 37 C97 36, 98 48, 89 51 C88 46, 85 43, 83 43 Z" fill="#ef4444" />
-            <path class="bird-beak-lower" d="M83 43 C89 44, 91 49, 86 52 C83 50, 82 47, 83 43 Z" fill="#f59e0b" />
-            <!-- Wing -->
-            <g class="bird-wing">
-              <path d="M42 65 C46 49, 64 52, 68 66 C62 78, 46 80, 42 65 Z" fill="url(#parrotWing)" />
-              <path d="M46 66 C53 63, 59 63, 64 65" stroke="#fde047" stroke-width="2" stroke-linecap="round" opacity="0.7" />
-            </g>
-          </g>
-        </svg>
-      `;
-    }
+  document.getElementById('backToChatsBtn').addEventListener('click', () => {
+    activeContactId = null;
+    showView('viewChats');
+  });
 
-    function getBirdSVG(birdType, stateClass = 'bird-idle') {
-      return birdType === 'tota' ? getTotaSVG(stateClass) : getKabutarSVG(stateClass);
-    }
+  document.getElementById('sendMsgBtn').addEventListener('click', () => {
+    const inp = document.getElementById('msgInput');
+    sendMessage(inp.value);
+    inp.value = '';
+  });
+  document.getElementById('msgInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('sendMsgBtn').click();
+  });
 
-    function getBirdName(birdType) {
-      return birdType === 'tota' ? 'Tota' : 'Kabutar';
-    }
+  document.getElementById('emojiToggleBtn').addEventListener('click', () => {
+    document.getElementById('emojiBar').classList.toggle('open');
+  });
+  document.querySelectorAll('#emojiBar button').forEach(b => {
+    b.addEventListener('click', () => {
+      const inp = document.getElementById('msgInput');
+      inp.value += b.textContent;
+      inp.focus();
+    });
+  });
 
-    // =========================================================================
-    // WEB AUDIO API BIRD SOUNDS (COO & CHIRP) + TUNED SPEECH SYNTHESIS
-    // =========================================================================
-    function playBirdSound(birdType) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
+  document.getElementById('fileBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+  document.getElementById('fileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const isImage = file.type.startsWith('image/');
+    const reader = new FileReader();
+    reader.onload = () => {
+      sendMessage(document.getElementById('msgInput').value, {
+        name: file.name,
+        data: isImage ? reader.result : null,
+        isImage
+      });
+      document.getElementById('msgInput').value = '';
+    };
+    if (isImage) reader.readAsDataURL(file);
+    else reader.onload();
+    e.target.value = '';
+  });
 
-        if (birdType === 'kabutar') {
-          // Soft pigeon "coo-coo"
-          [0, 0.24].forEach((offset) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(390, now + offset);
-            osc.frequency.exponentialRampToValueAtTime(310, now + offset + 0.12);
-            osc.frequency.exponentialRampToValueAtTime(360, now + offset + 0.2);
+  document.getElementById('micMsgBtn').addEventListener('click', () => {
+    startVoiceInput(txt => {
+      document.getElementById('msgInput').value = txt;
+    });
+  });
 
-            gain.gain.setValueAtTime(0.001, now + offset);
-            gain.gain.linearRampToValueAtTime(0.14, now + offset + 0.04);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.21);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + offset);
-            osc.stop(now + offset + 0.22);
-          });
-        } else {
-          // Cheerful parrot chirp-chirp
-          [0, 0.13].forEach((offset, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            const base = i === 0 ? 1100 : 1380;
-            osc.frequency.setValueAtTime(base, now + offset);
-            osc.frequency.exponentialRampToValueAtTime(base + 520, now + offset + 0.09);
-
-            gain.gain.setValueAtTime(0.001, now + offset);
-            gain.gain.linearRampToValueAtTime(0.12, now + offset + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + offset);
-            osc.stop(now + offset + 0.12);
-          });
-        }
-      } catch (e) {
-        console.warn('Audio sound error', e);
-      }
-    }
-
-    function speakAsBird(text, birdType, onStart, onEnd) {
-      playBirdSound(birdType);
-      if (!('speechSynthesis' in window)) {
-        if (onEnd) onEnd();
+  // Home strip voice command: e.g. "Raj ko bolo hi raj"
+  document.getElementById('voiceCommandBtn').addEventListener('click', () => {
+    startVoiceInput(txt => {
+      const lower = norm(txt);
+      const matched = state.contacts.find(c => lower.includes(norm(c.name)));
+      if (!matched) {
+        alert(`Contact nahi mila. "${txt}" — pehle contact add karein.`);
         return;
       }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'en-IN';
-      if (birdType === 'kabutar') {
-        utter.pitch = 1.05;
-        utter.rate = 0.95;
-      } else {
-        utter.pitch = 1.35;
-        utter.rate = 1.08;
-      }
-      utter.onstart = () => { if (onStart) onStart(); };
-      utter.onend = () => { if (onEnd) onEnd(); };
-      utter.onerror = () => { if (onEnd) onEnd(); };
-      setTimeout(() => window.speechSynthesis.speak(utter), 260);
-    }
+      openRoom(matched.id);
+      sendMessage(txt, null, matched.id);
+    });
+  });
 
-    function testCurrentBirdVoice() {
-      const user = state.users[activeUserId];
-      const msg = user.bird === 'kabutar'
-        ? `Assalam! Main ${user.name} ka smart Kabutar hoon. Kisko message le jana hai?`
-        : `Hello! Main ${user.name} ka smart Tota hoon. Bol kya message bhejna hai?`;
+  document.getElementById('roomSpeakLastBtn').addEventListener('click', () => {
+    const msgs = state.messages[activeContactId] || [];
+    const last = msgs[msgs.length - 1];
+    if (last && last.text) speakText(last.text, last.senderBird || state.me.bird);
+  });
 
-      const container = document.getElementById('dashBirdContainer');
-      const ring = document.getElementById('dashBirdRing');
-      const bubble = document.getElementById('dashSpeechBubble');
+  document.getElementById('searchInput').addEventListener('input', renderChatList);
 
-      bubble.textContent = `"${msg}"`;
-      container.innerHTML = getBirdSVG(user.bird, 'bird-speaking');
-      ring.classList.remove('hidden');
-
-      speakAsBird(msg, user.bird, null, () => {
-        container.innerHTML = getBirdSVG(user.bird, 'bird-idle');
-        ring.classList.add('hidden');
-      });
-    }
-
-    // =========================================================================
-    // VOICE RECOGNITION (HANDS-FREE MIC)
-    // =========================================================================
-    function startVoiceRecognition(targetInputId) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Voice input not supported in this browser.');
-        return;
-      }
-      const btnId = targetInputId === 'dashQuickInput' ? 'dashMicBtn'
-                  : targetInputId === 'chatInput' ? 'chatMicBtn'
-                  : 'deliveryMicBtn';
-      const btn = document.getElementById(btnId);
-
-      if (recognition) {
-        try { recognition.stop(); } catch (e) {}
-      }
-      recognition = new SpeechRecognition();
-      recognition.lang = 'en-IN';
-      recognition.interimResults = false;
-
-      recognition.onstart = () => {
-        if (btn) btn.classList.add('mic-recording');
-        showToast('Listening... Speak now 🎙️');
-      };
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        const input = document.getElementById(targetInputId);
-        if (input) input.value = transcript;
-        showToast('Heard: ' + transcript);
-      };
-      recognition.onerror = () => {
-        showToast('Could not hear clearly. Try again.');
-      };
-      recognition.onend = () => {
-        if (btn) btn.classList.remove('mic-recording');
-      };
-      recognition.start();
-    }
-
-    // =========================================================================
-    // SMART COMMAND PARSING & FLYING ANIMATION
-    // =========================================================================
-    function parseSmartCommand(rawText) {
-      const lower = rawText.toLowerCase();
-      const splitTokens = ['aur kaho', 'ko kaho', 'se kaho', 'tell him', 'say'];
-      for (const token of splitTokens) {
-        const idx = lower.indexOf(token);
-        if (idx !== -1) {
-          const cleaned = rawText.slice(idx + token.length).replace(/^[,:.\s]+/, '').trim();
-          if (cleaned) return cleaned;
-        }
-      }
-      return rawText.trim();
-    }
-
-    function triggerFlyingBird(birdType, callback) {
-      const overlay = document.getElementById('flyingOverlay');
-      const box = document.getElementById('flyingBirdBox');
-      box.innerHTML = getBirdSVG(birdType, 'bird-flying');
-      overlay.classList.remove('hidden');
-      box.classList.remove('fly-overlay-active');
-      void box.offsetWidth;
-      box.classList.add('fly-overlay-active');
-      playBirdSound(birdType);
-
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        if (callback) callback();
-      }, 1900);
-    }
-
-    function dispatchMessage(toUserId, rawText, attachment = null) {
-      const sender = state.users[activeUserId];
-      const cleanText = rawText ? parseSmartCommand(rawText) : '';
-      if (!cleanText && !attachment) return;
-
-      const msg = {
-        id: 'm_' + Date.now(),
-        from: sender.id,
-        to: toUserId,
-        bird: sender.bird,
-        text: cleanText || (attachment ? attachment.name : ''),
-        spokenText: cleanText || `Sent you a file: ${attachment ? attachment.name : ''}`,
-        timestamp: Date.now(),
-        read: false,
-        attachment
-      };
-
-      state.messages.push(msg);
-      saveState();
-
-      triggerFlyingBird(sender.bird, () => {
-        showToast(`${getBirdName(sender.bird)} delivered to ${state.users[toUserId].name}!`);
-      });
-
-      renderAll();
-    }
-
-    function handleQuickSend() {
-      const input = document.getElementById('dashQuickInput');
-      const text = input.value.trim();
-      if (!text) return;
-      const peerId = getPeerId();
-      input.value = '';
-      dispatchMessage(peerId, text);
-    }
-
-    // =========================================================================
-    // DELIVERY MODAL (SENDER'S BIRD ARRIVES & SPEAKS)
-    // =========================================================================
-    function openDeliveryModal(messageId) {
-      const msg = state.messages.find(m => m.id === messageId);
-      if (!msg) return;
-
-      msg.read = true;
-      saveState();
-      activeDeliveryMessage = msg;
-
-      const sender = state.users[msg.from];
-      const modal = document.getElementById('deliveryModal');
-      document.getElementById('deliveryBadge').textContent = `${sender.name} • ${getBirdName(msg.bird)}`;
-      document.getElementById('deliveryFromText').textContent = `${sender.name} ka ${getBirdName(msg.bird)} keh raha hai:`;
-      document.getElementById('deliveryMessageBubble').textContent = `"${msg.text}"`;
-      document.getElementById('deliveryBirdSvg').innerHTML = getBirdSVG(msg.bird, 'bird-speaking');
-      document.getElementById('deliveryReplyInput').value = '';
-
-      modal.classList.remove('hidden');
-      renderAll();
-
-      speakAsBird(msg.spokenText || msg.text, msg.bird, null, () => {
-        document.getElementById('deliveryBirdSvg').innerHTML = getBirdSVG(msg.bird, 'bird-idle');
-      });
-    }
-
-    function replayDeliverySpeech() {
-      if (!activeDeliveryMessage) return;
-      const svgBox = document.getElementById('deliveryBirdSvg');
-      svgBox.innerHTML = getBirdSVG(activeDeliveryMessage.bird, 'bird-speaking');
-      speakAsBird(activeDeliveryMessage.spokenText || activeDeliveryMessage.text, activeDeliveryMessage.bird, null, () => {
-        svgBox.innerHTML = getBirdSVG(activeDeliveryMessage.bird, 'bird-idle');
-      });
-    }
-
-    function sendQuickDeliveryReply() {
-      const input = document.getElementById('deliveryReplyInput');
-      const text = input.value.trim();
-      if (!text || !activeDeliveryMessage) return;
-      const toId = activeDeliveryMessage.from;
-      closeDeliveryModal();
-      dispatchMessage(toId, text);
-    }
-
-    function closeDeliveryModal() {
-      document.getElementById('deliveryModal').classList.add('hidden');
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      activeDeliveryMessage = null;
-    }
-
-    // =========================================================================
-    // NAVIGATION & RENDERING
-    // =========================================================================
-    function switchTab(tabName) {
-      ['dashboard', 'chats', 'profile'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (t === tabName) {
-          navBtn.classList.add('text-sky-400');
-          navBtn.classList.remove('text-slate-400');
-        } else {
-          navBtn.classList.remove('text-sky-400');
-          navBtn.classList.add('text-slate-400');
-        }
-      });
-      if (tabName === 'chats' && !currentChatPeerId) {
-        renderContacts();
-      }
-    }
-
-    function toggleActiveUser() {
-      activeUserId = activeUserId === 'azghar' ? 'raj' : 'azghar';
-      if (currentChatPeerId) {
-        currentChatPeerId = getPeerId();
-      }
-      renderAll();
-      showToast(`Switched to ${state.users[activeUserId].name} (${getBirdName(state.users[activeUserId].bird)})`);
-    }
-
-    function renderAll() {
-      const me = state.users[activeUserId];
-      const peer = state.users[getPeerId()];
-
-      // Top Switcher
-      document.getElementById('switcherLabel').textContent = `${me.name} • ${getBirdName(me.bird)}`;
-      document.getElementById('switcherDot').className = `w-2.5 h-2.5 rounded-full ${me.bird === 'kabutar' ? 'bg-sky-400' : 'bg-emerald-400'}`;
-
-      // Dashboard Live Bird
-      document.getElementById('dashBirdTitle').innerHTML = `${me.name} ka ${getBirdName(me.bird)} <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">Live</span>`;
-      document.getElementById('dashBirdContainer').innerHTML = getBirdSVG(me.bird, 'bird-idle');
-      document.getElementById('dashTargetLabel').innerHTML = `Sending to: <strong class="text-emerald-300">${peer.name}</strong>`;
-
-      // Dashboard Alerts (Incoming messages)
-      const incoming = state.messages.filter(m => m.to === activeUserId).sort((a, b) => b.timestamp - a.timestamp);
-      const unreadCount = incoming.filter(m => !m.read).length;
-      document.getElementById('dashUnreadCount').textContent = `${unreadCount} unread`;
-      const navBadge = document.getElementById('navChatBadge');
-      if (unreadCount > 0) {
-        navBadge.textContent = unreadCount;
-        navBadge.classList.remove('hidden');
-      } else {
-        navBadge.classList.add('hidden');
-      }
-
-      const alertsList = document.getElementById('dashAlertsList');
-      if (incoming.length === 0) {
-        alertsList.innerHTML = `<div class="glass rounded-2xl p-4 text-center text-xs text-slate-400">No bird-mail yet. Switch user & send one!</div>`;
-      } else {
-        alertsList.innerHTML = incoming.slice(0, 4).map(m => {
-          const sender = state.users[m.from];
-          return `
-            <button onclick="openDeliveryModal('${m.id}')" class="w-full text-left glass rounded-2xl p-3 flex items-center gap-3 border ${m.read ? 'border-white/5' : 'border-sky-400/40 bg-sky-500/10'} hover:bg-white/10 active:scale-[0.98] transition">
-              <div class="w-11 h-11 rounded-2xl bg-black/30 flex items-center justify-center shrink-0 p-1">
-                ${getBirdSVG(m.bird, 'bird-idle')}
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-white truncate">${sender.name}'s ${getBirdName(m.bird)}</span>
-                  <span class="text-[10px] text-slate-400 shrink-0">${formatTime(m.timestamp)}</span>
-                </div>
-                <p class="text-xs text-slate-300 truncate mt-0.5">"${escapeHtml(m.text)}"</p>
-              </div>
-              ${!m.read ? '<span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>' : ''}
-            </button>
-          `;
-        }).join('');
-      }
-
-      // Profile
-      document.getElementById('profileAvatarPreview').innerHTML = getBirdSVG(me.bird, 'bird-idle');
-      document.getElementById('profileName').textContent = me.name;
-      document.getElementById('profileRole').textContent = `Active AI Assistant: ${getBirdName(me.bird)} (${me.bird === 'kabutar' ? 'Pigeon' : 'Parrot'})`;
-
-      const kBtn = document.getElementById('selectKabutarBtn');
-      const tBtn = document.getElementById('selectTotaBtn');
-      kBtn.className = `rounded-2xl p-3 border text-center transition active:scale-95 ${me.bird === 'kabutar' ? 'bg-sky-500/20 border-sky-400' : 'bg-white/5 border-white/10'}`;
-      tBtn.className = `rounded-2xl p-3 border text-center transition active:scale-95 ${me.bird === 'tota' ? 'bg-emerald-500/20 border-emerald-400' : 'bg-white/5 border-white/10'}`;
-
-      document.getElementById('voiceSpecInfo').innerHTML = me.bird === 'kabutar'
-        ? `<div><strong class="text-sky-300">Tone:</strong> Warm & Friendly Pigeon</div><div><strong class="text-sky-300">Pitch:</strong> 1.05 • <strong class="text-sky-300">Rate:</strong> 0.95</div><div><strong class="text-sky-300">SFX:</strong> Soft synthesized coo-coo</div>`
-        : `<div><strong class="text-emerald-300">Tone:</strong> Lively & Bright Parrot</div><div><strong class="text-emerald-300">Pitch:</strong> 1.35 • <strong class="text-emerald-300">Rate:</strong> 1.08</div><div><strong class="text-emerald-300">SFX:</strong> Cheerful synthesized chirp</div>`;
-
-      renderContacts();
-      if (currentChatPeerId) renderMessages();
-    }
-
-    function renderContacts(filter = '') {
-      const container = document.getElementById('contactsContainer');
-      const peer = state.users[getPeerId()];
-      const list = [peer].filter(u => u.name.toLowerCase().includes(filter.toLowerCase()));
-
-      container.innerHTML = list.map(u => {
-        const thread = state.messages.filter(m =>
-          (m.from === activeUserId && m.to === u.id) || (m.from === u.id && m.to === activeUserId)
-        );
-        const last = thread[thread.length - 1];
-        const unread = thread.filter(m => m.to === activeUserId && !m.read).length;
-
-        return `
-          <button onclick="openChatThread('${u.id}')" class="w-full glass rounded-2xl p-3.5 flex items-center gap-3 border border-white/10 hover:bg-white/10 active:scale-[0.98] transition text-left">
-            <div class="relative w-12 h-12 rounded-2xl bg-slate-800/80 flex items-center justify-center p-1 shrink-0">
-              ${getBirdSVG(u.bird, 'bird-idle')}
-              <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#0b0f19]"></span>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-white">${u.name}</h3>
-                <span class="text-[10px] text-slate-400">${last ? formatTime(last.timestamp) : ''}</span>
-              </div>
-              <div class="flex items-center justify-between gap-2 mt-0.5">
-                <p class="text-xs text-slate-400 truncate">${last ? escapeHtml(last.text) : 'Tap to send bird-mail'}</p>
-                ${unread > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-sky-500 text-white text-[10px] font-bold flex items-center justify-center">${unread}</span>` : ''}
-              </div>
-            </div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function openChatThread(peerId) {
-      currentChatPeerId = peerId;
-      document.getElementById('contactListView').classList.add('hidden');
-      document.getElementById('chatThreadView').classList.remove('hidden');
-
-      const peer = state.users[peerId];
-      document.getElementById('chatHeaderName').textContent = peer.name;
-      document.getElementById('chatHeaderSub').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online • ${getBirdName(peer.bird)} AI`;
-      document.getElementById('chatHeaderAvatar').innerHTML = getBirdSVG(peer.bird, 'bird-idle');
-
-      // Mark read
-      state.messages.forEach(m => {
-        if (m.from === peerId && m.to === activeUserId) m.read = true;
-      });
-      saveState();
-      renderMessages();
-      renderAll();
-    }
-
-    function closeChatThread() {
-      currentChatPeerId = null;
-      document.getElementById('chatThreadView').classList.add('hidden');
-      document.getElementById('contactListView').classList.remove('hidden');
-      document.getElementById('emojiPicker').classList.add('hidden');
-    }
-
-    function renderMessages() {
-      const box = document.getElementById('messagesContainer');
-      const thread = state.messages.filter(m =>
-        (m.from === activeUserId && m.to === currentChatPeerId) || (m.from === currentChatPeerId && m.to === activeUserId)
-      );
-
-      box.innerHTML = thread.map(m => {
-        const isMe = m.from === activeUserId;
-        const att = m.attachment;
-        let attHtml = '';
-        if (att) {
-          if (att.type && att.type.startsWith('image/')) {
-            attHtml = `<img src="${att.data}" alt="${escapeHtml(att.name)}" class="rounded-xl max-h-44 w-auto mb-1.5 border border-white/10" />`;
-          } else {
-            attHtml = `<div class="mb-1.5 px-2.5 py-2 rounded-xl bg-black/25 flex items-center gap-2 text-xs"><span>📄</span><span class="truncate max-w-[170px]">${escapeHtml(att.name)}</span></div>`;
+  if (channel) {
+    channel.onmessage = (ev) => {
+      if (ev.data?.type === 'sync') {
+        const incoming = ev.data.state;
+        // Agar dusre tab ne mujhe (state.me.name) message bheja hai
+        for (const [cid, list] of Object.entries(incoming.messages || {})) {
+          const last = list[list.length - 1];
+          if (!last) continue;
+          if (norm(last.to) === norm(state.me.name) && norm(last.from) !== norm(state.me.name)) {
+            const senderContact = addContactSilent(last.from, last.senderBird || 'tota');
+            const myList = state.messages[senderContact.id] || [];
+            if (!myList.some(x => x.id === last.id)) {
+              myList.push(last);
+              state.messages[senderContact.id] = myList;
+              if (activeContactId === senderContact.id) {
+                renderMessages();
+              } else {
+                state.unread[senderContact.id] = (state.unread[senderContact.id] || 0) + 1;
+              }
+              saveState(false);
+              renderChatList();
+            }
           }
         }
-        return `
-          <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[82%] rounded-2xl px-3 py-2 ${isMe ? 'bg-gradient-to-br from-sky-600 to-sky-700 text-white rounded-br-sm' : 'glass text-slate-100 rounded-bl-sm'} shadow-md">
-              <div class="flex items-center justify-between gap-3 mb-1">
-                <span class="text-[10px] font-semibold opacity-80">${m.bird === 'kabutar' ? '🕊️ Kabutar' : '🦜 Tota'}</span>
-                <button onclick="openDeliveryModal('${m.id}')" class="text-[10px] underline opacity-80 hover:opacity-100">Play</button>
-              </div>
-              ${attHtml}
-              ${m.text ? `<p class="text-[13px] leading-relaxed break-words">${escapeHtml(m.text)}</p>` : ''}
-              <div class="text-[9px] opacity-65 text-right mt-1">${formatTime(m.timestamp)} ${isMe ? '✓✓' : ''}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function sendChatMessage() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text || !currentChatPeerId) return;
-      input.value = '';
-      document.getElementById('emojiPicker').classList.add('hidden');
-      dispatchMessage(currentChatPeerId, text);
-    }
-
-    function replayLatestIncoming() {
-      const incoming = state.messages.filter(m => m.from === currentChatPeerId && m.to === activeUserId);
-      if (incoming.length > 0) {
-        openDeliveryModal(incoming[incoming.length - 1].id);
-      } else {
-        showToast('No incoming message to play yet.');
       }
-    }
+    };
+  }
 
-    // =========================================================================
-    // EMOJI, FILE UPLOAD & PROFILE HELPERS
-    // =========================================================================
-    function toggleEmojiPicker() {
-      document.getElementById('emojiPicker').classList.toggle('hidden');
-    }
-
-    function insertEmoji(emoji) {
-      const input = document.getElementById('chatInput');
-      input.value += emoji;
-      input.focus();
-    }
-
-    function handleFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file || !currentChatPeerId) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        dispatchMessage(currentChatPeerId, '', {
-          name: file.name,
-          type: file.type,
-          data: reader.result
-        });
-      };
-      reader.readAsDataURL(file);
-      event.target.value = '';
-    }
-
-    function changeUserBird(birdType) {
-      state.users[activeUserId].bird = birdType;
-      saveState();
-      renderAll();
-      playBirdSound(birdType);
-      showToast(`${state.users[activeUserId].name} now uses ${getBirdName(birdType)}!`);
-    }
-
-    function resetDemoData() {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState();
-      renderAll();
-      showToast('Demo chat data reset!');
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
-    }
-
-    function formatTime(ts) {
-      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    // Boot
-    renderAll();
-  </script>
+  renderHeader();
+  renderChatList();
+  initFirebaseIfConfigured();
+})();
+</script>
 </body>
 </html>
